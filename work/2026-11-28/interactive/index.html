@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>32-BIT PIXEL TASTE RAIN · 五味像素雨</title>
+  <style>
+    :root {
+      --ink: #FFFFFF;
+      --ink-dark: #181425;
+      --panel: rgba(20, 17, 34, 0.86);
+      --panel-light: rgba(255, 250, 240, 0.90);
+      --accent: #FFD014;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141122;
+      color: var(--ink);
+      font-family: "Courier New", "Noto Sans TC", "PingFang TC", monospace;
+      -webkit-font-smoothing: none;
+      user-select: none;
+    }
+
+    #pixelStage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* 32-bit Arcade Pixel UI Frame */
+    .px-box {
+      background: var(--panel);
+      color: #FFFDF5;
+      border: 2px solid #FFFDF5;
+      box-shadow: 0 0 0 2px #141122, 4px 4px 0 0 rgba(10, 8, 20, 0.72);
+    }
+
+    body.light-scene .px-box {
+      background: var(--panel-light);
+      color: #181425;
+      border: 2px solid #181425;
+      box-shadow: 0 0 0 2px #FFFDF5, 4px 4px 0 0 rgba(24, 20, 37, 0.35);
+    }
+
+    .header {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+
+    .brand { max-width: 520px; }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #141122;
+      margin-bottom: 4px;
+    }
+
+    body.light-scene .brand h1 {
+      color: #181425;
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .brand .sub {
+      font-size: 11px;
+      opacity: 0.90;
+      text-shadow: 1px 1px 0 #141122;
+      line-height: 1.45;
+    }
+
+    body.light-scene .brand .sub {
+      color: #2B243D;
+      text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .flavor-meter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .meter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .meter-dot {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+      border: 1px solid #141122;
+    }
+
+    .top-right {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .food-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 5px 4px 10px;
+    }
+
+    .food-input {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      width: 225px;
+      outline: none;
+    }
+
+    .food-input::placeholder { color: rgba(255, 253, 245, 0.56); font-weight: 400; }
+    body.light-scene .food-input::placeholder { color: rgba(24, 20, 37, 0.50); }
+
+    .px-btn {
+      appearance: none;
+      border: 2px solid #141122;
+      background: #FFD014;
+      color: #141122;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 5px 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18), inset 2px 2px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.06s steps(2);
+    }
+
+    .px-btn:hover { filter: brightness(1.06); }
+    .px-btn:active { transform: translate(1px, 1px); }
+
+    .px-btn.ghost {
+      background: rgba(20, 17, 34, 0.84);
+      color: #FFFDF5;
+      border-color: #FFFDF5;
+      box-shadow: 0 0 0 2px #141122;
+    }
+
+    body.light-scene .px-btn.ghost {
+      background: rgba(255, 250, 240, 0.90);
+      color: #181425;
+      border-color: #181425;
+      box-shadow: 0 0 0 2px #FFFDF5;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      appearance: none;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover { background: #FFD014 !important; color: #141122 !important; }
+    .preset-chip:active { transform: translate(1px, 1px); }
+
+    /* Bottom Controls */
+    .left-dock {
+      position: fixed;
+      left: 18px;
+      bottom: 16px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      transition: opacity 0.25s ease;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .taste-bar,
+    .obs-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+    }
+
+    .obs-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .obs-btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 208, 20, 0.55); }
+    body.light-scene .obs-btn:hover { background: rgba(24, 20, 37, 0.10); }
+    .obs-btn.danger:hover { border-color: #FF3B47; color: #FF7D7D; }
+    body.light-scene .obs-btn.danger:hover { color: #C41222; }
+
+    .taste-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .taste-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    body.light-scene .taste-btn:hover { background: rgba(24, 20, 37, 0.10); }
+
+    .taste-btn.active {
+      border-color: #FFD014;
+      background: rgba(255, 208, 20, 0.22);
+    }
+
+    .count-badge {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .studio-actions {
+      position: fixed;
+      right: 18px;
+      bottom: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      transition: opacity 0.25s ease;
+    }
+
+    .act-btn {
+      appearance: none;
+      border: 2px solid transparent;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .act-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    body.light-scene .act-btn:hover { background: rgba(24, 20, 37, 0.10); }
+    .act-btn.on { border-color: #6BFF47; }
+    .act-btn.primary { border-color: #FFD014; }
+
+    .toast {
+      position: fixed;
+      top: 94px;
+      right: 18px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    body.ui-hidden .header,
+    body.ui-hidden .left-dock,
+    body.ui-hidden .studio-actions {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 960px) {
+      .header { top: 12px; left: 12px; right: 12px; flex-direction: column; gap: 8px; }
+      .top-right { align-items: flex-start; width: 100%; }
+      .top-bar-row { width: 100%; }
+      .food-form { flex: 1; min-width: 0; }
+      .food-input { width: 100%; min-width: 0; font-size: 14px; }
+      .preset-row { justify-content: flex-start; }
+      .left-dock { left: 12px; right: 12px; bottom: 56px; justify-content: center; }
+      .studio-actions { left: 12px; right: 12px; bottom: 12px; justify-content: center; }
+      .count-badge { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .brand h1 { font-size: 13px; }
+      .brand .sub { display: none; }
+      .flavor-meter { margin-top: 4px; gap: 4px; }
+      .meter-pill { font-size: 10px; padding: 2px 6px; }
+      .preset-chip { font-size: 10.5px; padding: 2px 7px; }
+      .taste-btn { padding: 4px 7px; font-size: 11px; }
+      .act-btn { padding: 4px 7px; font-size: 10.5px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="pixelStage"></canvas>
+
+  <header class="header">
+    <div class="brand">
+      <h1 id="titleEl">32-BIT PIXEL TASTE RAIN · 五味像素雨</h1>
+      <div class="sub" id="subEl">酸(⚡旋轉) · 甜(♥彈跳) · 苦(■重墜) · 辣(★爆炸) · 鹹(●震動) · 背景自動隨機</div>
+      <div class="flavor-meter" id="flavorMeter"></div>
+    </div>
+
+    <div class="top-right">
+      <div class="top-bar-row">
+        <form class="food-form px-box" id="foodForm" autocomplete="off">
+          <input
+            type="text"
+            id="foodInput"
+            class="food-input"
+            placeholder="輸入味道或食物，如：檸檬、酸辣湯…"
+            aria-label="輸入味道或食物"
+          />
+          <button type="submit" class="px-btn" id="btnDrop">降落</button>
+        </form>
+        <button class="px-btn ghost" id="btnLang">EN</button>
+      </div>
+      <div class="preset-row" id="presetRow">
+        <button class="preset-chip px-box" data-q="檸檬">檸檬</button>
+        <button class="preset-chip px-box" data-q="焦糖布丁">焦糖布丁</button>
+        <button class="preset-chip px-box" data-q="黑咖啡">黑咖啡</button>
+        <button class="preset-chip px-box" data-q="麻辣鍋">麻辣鍋</button>
+        <button class="preset-chip px-box" data-q="海鹽焦糖拿鐵">海鹽焦糖拿鐵</button>
+        <button class="preset-chip px-box" data-q="酸辣湯">酸辣湯</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="left-dock">
+    <div class="obs-bar px-box" role="group" aria-label="Obstacle Builder">
+      <button class="obs-btn" id="btnAddRamp" title="Add draggable ramp">＋<span class="lbl">斜坡</span></button>
+      <button class="obs-btn" id="btnAddBumper" title="Add draggable bumper">＋<span class="lbl">圓柱</span></button>
+      <button class="obs-btn" id="btnRotObs" title="Rotate selected ramp">↻<span class="lbl">旋轉</span></button>
+      <button class="obs-btn danger" id="btnDelObs" title="Delete selected obstacle">✕<span class="lbl">刪除</span></button>
+    </div>
+    <div class="dock-row">
+      <div class="taste-bar px-box" role="group" aria-label="Five Tastes Selector">
+        <button class="taste-btn active" data-taste="sour" id="btnSour" title="酸 · 旋轉"><span style="color:#52FF47">⚡</span><span class="lbl">酸·轉</span></button>
+        <button class="taste-btn" data-taste="sweet" id="btnSweet" title="甜 · 彈跳"><span style="color:#FFD014">♥</span><span class="lbl">甜·彈</span></button>
+        <button class="taste-btn" data-taste="bitter" id="btnBitter" title="苦 · 重墜"><span style="color:#C9763A">■</span><span class="lbl">苦·墜</span></button>
+        <button class="taste-btn" data-taste="spicy" id="btnSpicy" title="辣 · 爆炸"><span style="color:#FF3B47">★</span><span class="lbl">辣·爆</span></button>
+        <button class="taste-btn" data-taste="salty" id="btnSalty" title="鹹 · 震動"><span style="color:#38B6FF">●</span><span class="lbl">鹹·震</span></button>
+      </div>
+      <div class="count-badge px-box" id="countBadge">0 / 360</div>
+    </div>
+  </div>
+
+  <div class="studio-actions px-box">
+    <button class="act-btn" id="btnSound">SFX 關</button>
+    <button class="act-btn" id="btnRain">五味雨</button>
+    <button class="act-btn" id="btnClear">清空</button>
+    <button class="act-btn primary" id="btnExport">匯出 PNG</button>
+  </div>
+
+  <div class="toast px-box" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 32-BIT PIXEL TASTE RAIN · 五味像素雨
+    // High-Detail 32x32 32-Bit Pixel Art + 5 Distinct Kinetic Taste Behaviors:
+    // 酸 Sour: 旋轉 (Spin) | 甜 Sweet: 彈跳 (Bounce) | 苦 Bitter: 下墜 (Heavy Drop)
+    // 辣 Spicy: 爆炸 (Explode) | 鹹 Salty: 震動 (Vibrate)
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const qLang = params.get('lang');
+    let lang = (qLang === 'en' || qLang === 'zh')
+      ? qLang
+      : ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+    let soundOn = true;
+    let selectedTaste = 'sour';
+
+    const canvas = document.getElementById('pixelStage');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const titleEl = document.getElementById('titleEl');
+    const subEl = document.getElementById('subEl');
+    const flavorMeterEl = document.getElementById('flavorMeter');
+    const foodForm = document.getElementById('foodForm');
+    const foodInput = document.getElementById('foodInput');
+    const btnDrop = document.getElementById('btnDrop');
+    const btnLang = document.getElementById('btnLang');
+    const btnSound = document.getElementById('btnSound');
+    const btnRain = document.getElementById('btnRain');
+    const btnClear = document.getElementById('btnClear');
+    const btnExport = document.getElementById('btnExport');
+    const countBadge = document.getElementById('countBadge');
+    const toastEl = document.getElementById('toast');
+    const tasteBtns = Array.from(document.querySelectorAll('.taste-btn'));
+    const presetChips = Array.from(document.querySelectorAll('.preset-chip'));
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    // 32-bit HD Pixel Art resolution (2 CSS px per art pixel = 2.25x finer than 16-bit!)
+    let PX_SCALE = 2;
+    let VW = 480;
+    let VH = 320;
+    let FLOOR_Y = 285;
+    let screenShake = 0;
+
+    function resizeStage() {
+      PX_SCALE = window.innerWidth < 600 ? 1.8 : 2;
+      VW = Math.max(200, Math.floor(window.innerWidth / PX_SCALE));
+      VH = Math.max(260, Math.floor(window.innerHeight / PX_SCALE));
+      canvas.width = VW;
+      canvas.height = VH;
+      ctx.imageSmoothingEnabled = false;
+      const dockPx = window.innerWidth < 960 ? 104 : 62;
+      FLOOR_Y = VH - Math.round(dockPx / PX_SCALE);
+    }
+    resizeStage();
+
+    // =========================================================================
+    // 5-Taste Specs & 32x32 32-Bit Multi-Ramp Shaded Pixel Sprites
+    // =========================================================================
+    const TASTE_ORDER = ['sour', 'sweet', 'bitter', 'spicy', 'salty'];
+    const TASTE_SPEC = {
+      sour:   { zh: '酸', en: 'Sour',   actZh: '旋轉', actEn: 'Spin',    symbol: '⚡', hex: '#46E842', pitch: 659.25 },
+      sweet:  { zh: '甜', en: 'Sweet',  actZh: '彈跳', actEn: 'Bounce',  symbol: '♥', hex: '#FFD014', pitch: 523.25 },
+      bitter: { zh: '苦', en: 'Bitter', actZh: '下墜', actEn: 'Plummet', symbol: '■', hex: '#A85B2A', pitch: 196.00 },
+      spicy:  { zh: '辣', en: 'Spicy',  actZh: '爆炸', actEn: 'Explode', symbol: '★', hex: '#F22A38', pitch: 783.99 },
+      salty:  { zh: '鹹', en: 'Salty',  actZh: '震動', actEn: 'Vibrate', symbol: '●', hex: '#299EFF', pitch: 392.00 }
+    };
+
+    // Rich 7-tone 32-bit color ramps (colored dark outline -> deep -> shadow -> mid -> light -> rim -> specular)
+    const RAMPS_32 = {
+      sour:   { out: '#0B2410', deep: '#0E5C1B', dark: '#18962B', mid: '#38DF3E', light: '#8AFF63', rim: '#D4FF99', spec: '#FFFFFF' },
+      sweet:  { out: '#361A04', deep: '#A34E00', dark: '#DE8800', mid: '#FFD014', light: '#FFF06B', rim: '#FFF9B8', spec: '#FFFFFF' },
+      bitter: { out: '#1A0B05', deep: '#3B1809', dark: '#632B12', mid: '#944B22', light: '#C47541', rim: '#E8AC7E', spec: '#FFF0E0' },
+      spicy:  { out: '#2E060B', deep: '#7A0714', dark: '#C41222', mid: '#F72838', light: '#FF7066', rim: '#FFC285', spec: '#FFFFFF' },
+      salty:  { out: '#081736', deep: '#09398C', dark: '#126AD4', mid: '#2CA6FF', light: '#7CE4FF', rim: '#CCF7FF', spec: '#FFFFFF' }
+    };
+
+    // Helper: signed distance / inside test for crisp 32x32 pixel-art rasterization
+    function pointInPoly(px, py, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i][0], yi = pts[i][1];
+        const xj = pts[j][0], yj = pts[j][1];
+        const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function build32BitSprite(key) {
+      const S = 32;
+      const c = document.createElement('canvas');
+      c.width = S;
+      c.height = S;
+      const sctx = c.getContext('2d');
+      const ramp = RAMPS_32[key];
+
+      // Build binary occupancy mask (32x32)
+      const mask = Array.from({ length: S }, () => new Uint8Array(S));
+
+      const boltPts = [
+        [18.5, 2.2], [7.5, 15.8], [15.2, 15.8],
+        [12.8, 29.8], [24.5, 15.2], [16.8, 15.2]
+      ];
+      const starPts = [];
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? 13.4 : 6.1;
+        const ang = (i * Math.PI) / 5 - Math.PI / 2;
+        starPts.push([16 + Math.cos(ang) * rad, 16.6 + Math.sin(ang) * rad]);
+      }
+
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          const cx = x + 0.5;
+          const cy = y + 0.5;
+          let inside = false;
+          if (key === 'sour') {
+            inside = pointInPoly(cx, cy, boltPts);
+          } else if (key === 'sweet') {
+            // Classic plump 32-bit pixel heart equation
+            const nx = (cx - 16) / 11.4;
+            const ny = -(cy - 17.2) / 11.0;
+            const a = nx * nx + ny * ny - 1;
+            inside = (a * a * a - nx * nx * ny * ny * ny) <= 0.02;
+          } else if (key === 'bitter') {
+            // Rounded-corner 32-bit coffee/chocolate block
+            const dx = Math.max(0, Math.abs(cx - 16) - 8.2);
+            const dy = Math.max(0, Math.abs(cy - 16) - 8.2);
+            inside = Math.hypot(dx, dy) <= 4.0;
+          } else if (key === 'spicy') {
+            inside = pointInPoly(cx, cy, starPts);
+          } else if (key === 'salty') {
+            // Plump sparkling ocean sphere
+            inside = Math.hypot((cx - 16) / 12.2, (cy - 16) / 11.8) <= 1.0;
+          }
+          if (inside) mask[y][x] = 1;
+        }
+      }
+
+      // Compute pixel distance-to-edge (1 = outline, 2..6 = beveled depth interior)
+      const distEdge = Array.from({ length: S }, () => new Uint8Array(S));
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          if (!mask[y][x]) continue;
+          let minD = 9;
+          for (let oy = -4; oy <= 4; oy++) {
+            for (let ox = -4; ox <= 4; ox++) {
+              const nx = x + ox, ny = y + oy;
+              if (nx < 0 || nx >= S || ny < 0 || ny >= S || !mask[ny][nx]) {
+                const d = Math.hypot(ox, oy);
+                if (d < minD) minD = d;
+              }
+            }
+          }
+          distEdge[y][x] = Math.round(minD);
+        }
+      }
+
+      // Paint 32-bit multi-ramp pixel shading + Bayer dithering + glossy crescent highlight!
+      for (let y = 0; y < S; y++) {
+        for (let x = 0; x < S; x++) {
+          if (!mask[y][x]) continue;
+          const de = distEdge[y][x];
+          if (de <= 1) {
+            sctx.fillStyle = ramp.out;
+            sctx.fillRect(x, y, 1, 1);
+            continue;
+          }
+
+          // Directional lighting vector from top-left (-0.65, -0.75) + bottom-right rim bounce
+          const nx = (x - 16) / 13.0;
+          const ny = (y - 16) / 13.0;
+          const lightDot = -(nx * 0.65 + ny * 0.76);
+          const bevelBoost = de === 2 ? (lightDot > 0 ? 0.32 : -0.25) : 0;
+          const bayer = ((x & 1) ^ (y & 1)) ? 0.045 : -0.045;
+          const lum = lightDot + bevelBoost + bayer;
+
+          // Subtle reflected rim light along bottom-right inner bevel (classic 32-bit GBA look!)
+          const isRimBounce = de === 2 && (nx * 0.6 + ny * 0.7 > 0.35);
+
+          let col = ramp.mid;
+          if (isRimBounce) col = ramp.rim;
+          else if (lum > 0.56) col = ramp.rim;
+          else if (lum > 0.22) col = ramp.light;
+          else if (lum > -0.18) col = ramp.mid;
+          else if (lum > -0.52) col = ramp.dark;
+          else col = ramp.deep;
+
+          // Crisp anime-jewel specular highlight cluster near upper-left bevel
+          const specDist = Math.hypot(x - 11.2, y - 10.2);
+          if (de >= 2 && (specDist < 2.2 || (key === 'salty' && Math.hypot(x - 10.5, y - 9.8) < 2.8))) {
+            col = ramp.spec;
+          } else if (de >= 3 && Math.hypot(x - 14.2, y - 8.2) < 1.25) {
+            col = ramp.spec;
+          }
+
+          // Extra subtle facet cross-glint on coffee block
+          if (key === 'bitter' && de === 3 && (x === 7 || y === 7) && x < 22 && y < 22) {
+            col = ramp.light;
+          }
+
+          sctx.fillStyle = col;
+          sctx.fillRect(x, y, 1, 1);
+        }
+      }
+      return c;
+    }
+
+    const SPRITES = {};
+    TASTE_ORDER.forEach((k) => { SPRITES[k] = build32BitSprite(k); });
+
+    // =========================================================================
+    // 32-Bit Arcade 5-Taste Audio Engine (Distinct Expressive Synth per Taste!)
+    // 酸: 電光上揚琶音 | 甜: 五聲音階Q彈木琴 | 苦: 低沉重擊木魚
+    // 辣: 街機像素爆破音 | 鹹: 水晶高頻震動顫音
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let noiseBuffer = null;
+    const lastTasteSoundMs = { sour: 0, sweet: 0, bitter: 0, spicy: 0, salty: 0 };
+    const SWEET_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // C5 pentatonic
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        audioCtx = new AC();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.65;
+        masterGain.connect(comp);
+        comp.connect(audioCtx.destination);
+
+        // Pre-bake 0.3s white noise buffer for Spicy pixel explosions
+        const len = Math.floor(audioCtx.sampleRate * 0.3);
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx.state === 'running';
+    }
+
+    // Unlock Web Audio cleanly on first pointer/keyboard interaction
+    ['pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => { if (soundOn) ensureAudio(); }, { passive: true });
+    });
+
+    function playTasteSFX(tasteKey, intensity = 1) {
+      if (!soundOn) return;
+      const nowMs = performance.now();
+      if (nowMs - (lastTasteSoundMs[tasteKey] || 0) < 55) return;
+      lastTasteSoundMs[tasteKey] = nowMs;
+      if (!ensureAudio()) return;
+
+      const t = audioCtx.currentTime;
+      const vol = Math.min(0.24, Math.max(0.05, 0.12 * intensity));
+
+      if (tasteKey === 'sour') {
+        // 酸 · 旋轉: Crisp tangy 3-step rising electric zing arpeggio
+        const osc = audioCtx.createOscillator();
+        const filt = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        osc.type = 'square';
+        filt.type = 'highpass';
+        filt.frequency.value = 420;
+        const base = 620 + Math.random() * 140;
+        osc.frequency.setValueAtTime(base, t);
+        osc.frequency.setValueAtTime(base * 1.25, t + 0.032);
+        osc.frequency.setValueAtTime(base * 1.65, t + 0.064);
+        g.gain.setValueAtTime(vol * 0.45, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+        osc.connect(filt); filt.connect(g); g.connect(masterGain);
+        osc.start(t); osc.stop(t + 0.14);
+      } else if (tasteKey === 'sweet') {
+        // 甜 · 彈跳: Joyful kawaii pentatonic marimba/bell boing with harmonic overtone
+        const note = SWEET_NOTES[Math.floor(Math.random() * SWEET_NOTES.length)];
+        const osc = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        over.type = 'sine';
+        osc.frequency.setValueAtTime(note * 0.82, t);
+        osc.frequency.exponentialRampToValueAtTime(note * 1.04, t + 0.04);
+        osc.frequency.exponentialRampToValueAtTime(note, t + 0.14);
+        over.frequency.setValueAtTime(note * 2, t);
+        g.gain.setValueAtTime(vol * 0.72, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        osc.connect(g); over.connect(g); g.connect(masterGain);
+        osc.start(t); over.start(t);
+        osc.stop(t + 0.23); over.stop(t + 0.23);
+      } else if (tasteKey === 'bitter') {
+        // 苦 · 下墜: Deep resonant espresso sub-bass thud + dark woodblock knock
+        const sub = audioCtx.createOscillator();
+        const knock = audioCtx.createOscillator();
+        const lp = audioCtx.createBiquadFilter();
+        const g = audioCtx.createGain();
+        sub.type = 'sine';
+        knock.type = 'triangle';
+        lp.type = 'lowpass';
+        lp.frequency.value = 340;
+        sub.frequency.setValueAtTime(135, t);
+        sub.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+        knock.frequency.setValueAtTime(210, t);
+        knock.frequency.exponentialRampToValueAtTime(75, t + 0.08);
+        g.gain.setValueAtTime(vol * 1.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+        sub.connect(g); knock.connect(lp); lp.connect(g); g.connect(masterGain);
+        sub.start(t); knock.start(t);
+        sub.stop(t + 0.20); knock.stop(t + 0.12);
+      } else if (tasteKey === 'spicy') {
+        // 辣 · 爆炸: Punchy 32-bit arcade pixel explosion (filtered noise burst + sawtooth boom)
+        if (noiseBuffer) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1450, t);
+          bp.frequency.exponentialRampToValueAtTime(220, t + 0.22);
+          bp.Q.value = 1.4;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(vol * 0.95, t);
+          ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          src.connect(bp); bp.connect(ng); ng.connect(masterGain);
+          src.start(t); src.stop(t + 0.25);
+        }
+        const boom = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        boom.type = 'sawtooth';
+        boom.frequency.setValueAtTime(180, t);
+        boom.frequency.exponentialRampToValueAtTime(36, t + 0.18);
+        bg.gain.setValueAtTime(vol * 0.55, t);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+        boom.connect(bg); bg.connect(masterGain);
+        boom.start(t); boom.stop(t + 0.20);
+      } else {
+        // 鹹 · 震動: Crystalline shimmering 32Hz LFO vibrato mineral buzz
+        const osc = audioCtx.createOscillator();
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        const base = 420 + Math.random() * 90;
+        osc.frequency.setValueAtTime(base, t);
+        lfo.type = 'square';
+        lfo.frequency.value = 34;
+        lfoGain.gain.value = 46;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        g.gain.setValueAtTime(vol * 0.65, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.20);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(t); lfo.start(t);
+        osc.stop(t + 0.21); lfo.stop(t + 0.21);
+      }
+    }
+
+    // =========================================================================
+    // 5 Auto-Random 32-Bit Rich Pixel-Art Scenic Backdrops
+    // =========================================================================
+    const SCENES = [
+      { id: 'city',   zh: '32-bit 城市夜景', en: '32-Bit City',   icon: '🏙', light: false },
+      { id: 'ocean',  zh: '32-bit 深海世界', en: '32-Bit Ocean',  icon: '🌊', light: false },
+      { id: 'lake',   zh: '32-bit 夕陽湖畔', en: '32-Bit Lake',   icon: '🏞', light: false },
+      { id: 'space',  zh: '32-bit 星雲太空', en: '32-Bit Space',  icon: '🌌', light: false },
+      { id: 'sakura', zh: '32-bit 櫻花晴空', en: '32-Bit Sakura', icon: '🌸', light: true  }
+    ];
+
+    let activeSceneIdx = Math.floor(Math.random() * SCENES.length);
+    const stars = Array.from({ length: 140 }, () => ({
+      x: Math.random(), y: Math.random() * 0.80,
+      size: Math.random() > 0.82 ? 2 : 1,
+      phase: Math.random() * Math.PI * 2,
+      col: Math.random() > 0.7 ? '#FFF5BF' : (Math.random() > 0.5 ? '#B8E3FF' : '#FFFFFF')
+    }));
+    const bubbles = Array.from({ length: 42 }, () => ({
+      x: Math.random(), y: Math.random(),
+      r: Math.random() > 0.6 ? 3 : 2,
+      vy: 0.028 + Math.random() * 0.042,
+      ph: Math.random() * Math.PI * 2
+    }));
+    const fish = Array.from({ length: 7 }, (_, i) => ({
+      x: Math.random(),
+      y: 0.25 + (i / 7) * 0.45,
+      vx: (i % 2 === 0 ? 1 : -1) * (0.018 + Math.random() * 0.02),
+      col: ['#FF9E57', '#7AE8FF', '#FFE066'][i % 3]
+    }));
+    const petals = Array.from({ length: 40 }, () => ({
+      x: Math.random(), y: Math.random(),
+      vx: 0.018 + Math.random() * 0.028,
+      vy: 0.022 + Math.random() * 0.032,
+      col: Math.random() > 0.5 ? '#FF9EC2' : '#FFC4DA'
+    }));
+    const buildings = Array.from({ length: 24 }, (_, i) => ({
+      x: i / 21 - 0.04,
+      w: 0.042 + Math.random() * 0.048,
+      h: 0.20 + Math.random() * 0.40,
+      tone: i % 3,
+      antenna: Math.random() > 0.55,
+      neon: Math.random() > 0.6 ? ['#FF4D94', '#38E8FF', '#FFD04D'][i % 3] : null,
+      seed: Math.floor(Math.random() * 999)
+    }));
+
+    function randomizeScene() {
+      let next = activeSceneIdx;
+      while (next === activeSceneIdx) next = Math.floor(Math.random() * SCENES.length);
+      activeSceneIdx = next;
+      document.body.classList.toggle('light-scene', SCENES[activeSceneIdx].light);
+      if (!obstaclesCustomized) generateObstacles();
+    }
+
+    // =========================================================================
+    // Interactive Customizable 32-Bit Pixel Obstacles (Drag, Resize, Add, Delete)
+    // =========================================================================
+    const OBSTACLE_THEMES = {
+      city:   { out: '#0B0A18', body: '#2C2B4F', light: '#57568F', accent: '#38E8FF', glow: '#FF4D94' },
+      ocean:  { out: '#05152B', body: '#12547A', light: '#288EB5', accent: '#7CEEFF', glow: '#FFD066' },
+      lake:   { out: '#1D1426', body: '#6E4540', light: '#A86E5C', accent: '#FFD47A', glow: '#FFF0B8' },
+      space:  { out: '#08061A', body: '#362666', light: '#6649B5', accent: '#B880FF', glow: '#5CEEFF' },
+      sakura: { out: '#2E1C28', body: '#C47E96', light: '#F2B1C7', accent: '#FFF2A6', glow: '#FFFFFF' }
+    };
+
+    let obstacles = [];
+    let selectedObstacle = null;
+    let obstaclesCustomized = false;
+    let rampAddFlip = 1;
+
+    function generateObstacles() {
+      obstacles = [];
+      const narrow = VW < 260;
+      const topY = Math.max(82, Math.floor(VH * 0.32));
+      const midY = Math.floor(VH * 0.45);
+      const lowY = Math.floor(VH * 0.57);
+      const rampHalf = narrow ? Math.floor(VW * 0.14) : Math.floor(VW * 0.105);
+      const tiltY = narrow ? 10 : 14;
+      const bRad = narrow ? 9 : 11;
+
+      // Pick between 2 fun Plinko/Pinball layouts randomly
+      const layout = Math.random() > 0.5 ? 0 : 1;
+
+      if (layout === 0) {
+        // Left & right inward-slanted ramps + 3 staggered glowing pinball bumpers
+        const lx = Math.floor(VW * 0.25);
+        const rx = Math.floor(VW * 0.75);
+        obstacles.push({
+          type: 'ramp', x1: lx - rampHalf, y1: topY - tiltY, x2: lx + rampHalf, y2: topY + tiltY,
+          thick: 5, hit: 0
+        });
+        obstacles.push({
+          type: 'ramp', x1: rx - rampHalf, y1: topY + tiltY, x2: rx + rampHalf, y2: topY - tiltY,
+          thick: 5, hit: 0
+        });
+        // Center diverter bumper + two lower flank bumpers
+        obstacles.push({ type: 'bumper', x: Math.floor(VW * 0.50), y: midY - 4, r: bRad + 2, hit: 0 });
+        obstacles.push({ type: 'bumper', x: Math.floor(VW * 0.30), y: lowY, r: bRad, hit: 0 });
+        obstacles.push({ type: 'bumper', x: Math.floor(VW * 0.70), y: lowY, r: bRad, hit: 0 });
+      } else {
+        // Center chevron roof ramp + 2 side ramps + 3 arcade bumpers
+        const cx = Math.floor(VW * 0.50);
+        obstacles.push({
+          type: 'ramp', x1: cx - rampHalf, y1: topY + tiltY, x2: cx, y2: topY - tiltY * 0.6,
+          thick: 5, hit: 0
+        });
+        obstacles.push({
+          type: 'ramp', x1: cx, y1: topY - tiltY * 0.6, x2: cx + rampHalf, y2: topY + tiltY,
+          thick: 5, hit: 0
+        });
+        obstacles.push({ type: 'bumper', x: Math.floor(VW * 0.22), y: midY, r: bRad, hit: 0 });
+        obstacles.push({ type: 'bumper', x: Math.floor(VW * 0.78), y: midY, r: bRad, hit: 0 });
+        obstacles.push({
+          type: 'ramp', x1: Math.floor(VW * 0.38), y1: lowY - 6, x2: Math.floor(VW * 0.62), y2: lowY + 8,
+          thick: 5, hit: 0
+        });
+      }
+    }
+
+    function resolveObstacleCollisions(p, step) {
+      for (let i = 0; i < obstacles.length; i++) {
+        const ob = obstacles[i];
+        if (ob.type === 'bumper') {
+          const dx = p.x - ob.x;
+          const dy = p.y - ob.y;
+          const minD = p.r + ob.r;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > 0.001 && dSq < minD * minD) {
+            const d = Math.sqrt(dSq);
+            const nx = dx / d;
+            const ny = dy / d;
+            p.x = ob.x + nx * minD;
+            p.y = ob.y + ny * minD;
+
+            const vn = p.vx * nx + p.vy * ny;
+            if (vn < 0) {
+              const impact = -vn;
+              const bounce = p.taste === 'sweet' ? 0.92 : (p.taste === 'bitter' ? 0.32 : 0.72);
+              const kick = p.taste === 'bitter' ? 28 : 72;
+              const imp = (1 + bounce) * impact + kick;
+              p.vx += nx * imp;
+              p.vy += ny * imp;
+              p.squishVel += Math.min(10, impact * 0.045 + 3.5);
+              if (p.taste === 'sour') p.vrot = p.spinDir * rand(14, 20);
+
+              ob.hit = 1.0;
+              if (step === 0) {
+                const theme = OBSTACLE_THEMES[SCENES[activeSceneIdx].id];
+                spawnParticles(ob.x + nx * ob.r, ob.y + ny * ob.r, ['#FFFFFF', theme.accent, theme.glow], 5, 35, 95, 0.22);
+                if (p.taste === 'spicy' && impact > 75 && !p.exploded) {
+                  p.exploded = true;
+                  triggerSpicyExplosion(p, 0.9);
+                } else if (p.taste === 'salty') {
+                  rings.push({ x: p.x, y: p.y, r: p.r * 0.8, maxR: p.r * 2.4, life: 0.22, maxLife: 0.22, col: '#7CE4FF' });
+                  playTasteSFX('salty', 0.9);
+                } else {
+                  playTasteSFX(p.taste, 0.85);
+                }
+              }
+            }
+          }
+        } else if (ob.type === 'ramp') {
+          // Closest point on line segment (x1,y1)-(x2,y2)
+          const sx = ob.x2 - ob.x1;
+          const sy = ob.y2 - ob.y1;
+          const lenSq = sx * sx + sy * sy || 1;
+          const t = Math.max(0, Math.min(1, ((p.x - ob.x1) * sx + (p.y - ob.y1) * sy) / lenSq));
+          const cx = ob.x1 + t * sx;
+          const cy = ob.y1 + t * sy;
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const minD = p.r + ob.thick;
+          const dSq = dx * dx + dy * dy;
+
+          if (dSq > 0.001 && dSq < minD * minD) {
+            const d = Math.sqrt(dSq);
+            const nx = dx / d;
+            const ny = dy / d;
+            p.x = cx + nx * minD;
+            p.y = cy + ny * minD;
+
+            const vn = p.vx * nx + p.vy * ny;
+            if (vn < 0) {
+              const impact = -vn;
+              const e = p.taste === 'sweet' ? 0.72 : (p.taste === 'bitter' ? 0.14 : 0.45);
+              p.vx -= (1 + e) * vn * nx;
+              p.vy -= (1 + e) * vn * ny;
+
+              // Gentle slide momentum along ramp slope so nothing gets stuck on top
+              const tx = -ny, ty = nx;
+              const downSign = ty >= 0 ? 1 : -1;
+              p.vx += tx * downSign * 16;
+              if (p.taste === 'sour') p.vrot = p.spinDir * rand(12, 18);
+              if (impact > 42) {
+                p.squishVel += Math.min(8.5, impact * 0.04);
+                ob.hit = Math.min(1.0, ob.hit + 0.65);
+                if (step === 0) {
+                  const theme = OBSTACLE_THEMES[SCENES[activeSceneIdx].id];
+                  spawnParticles(cx, cy, ['#FFFFFF', theme.accent], 3, 22, 65, 0.18);
+                  if (p.taste === 'spicy' && impact > 110 && !p.exploded) {
+                    p.exploded = true;
+                    triggerSpicyExplosion(p, 0.85);
+                  } else if (impact > 70) {
+                    playTasteSFX(p.taste, 0.65);
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function drawObstacles(dt) {
+      const theme = OBSTACLE_THEMES[SCENES[activeSceneIdx].id];
+      for (let i = 0; i < obstacles.length; i++) {
+        const ob = obstacles[i];
+        ob.hit = Math.max(0, ob.hit - dt * 5.2);
+
+        if (ob.type === 'bumper') {
+          const pulse = Math.round(ob.hit * 2.5);
+          const rad = ob.r + pulse;
+          const bx = Math.round(ob.x);
+          const by = Math.round(ob.y);
+
+          // Crisp 32-bit pixel arcade bumper (dark outline -> body -> bright neon ring -> glossy core)
+          ctx.fillStyle = theme.out;
+          ctx.beginPath(); ctx.arc(bx, by, rad + 2, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = ob.hit > 0.25 ? '#FFFFFF' : theme.accent;
+          ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = ob.hit > 0.45 ? theme.glow : theme.body;
+          ctx.beginPath(); ctx.arc(bx, by, Math.max(3, rad - 3), 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = ob.hit > 0.2 ? '#FFFFFF' : theme.light;
+          ctx.fillRect(bx - 3, by - 3, 4, 3);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(bx - 3, by - 3, 2, 2);
+
+          if (ob === selectedObstacle) {
+            ctx.strokeStyle = '#FFD014';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(bx, by, rad + 4, 0, Math.PI * 2); ctx.stroke();
+          }
+        } else if (ob.type === 'ramp') {
+          const dx = ob.x2 - ob.x1;
+          const dy = ob.y2 - ob.y1;
+          const len = Math.hypot(dx, dy);
+          const ang = Math.atan2(dy, dx);
+          const mx = Math.round((ob.x1 + ob.x2) * 0.5);
+          const my = Math.round((ob.y1 + ob.y2) * 0.5);
+          const hw = Math.round(len * 0.5);
+          const hh = ob.thick;
+
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(ang);
+
+          // Dark 32-bit pixel outline (or golden selection outline)
+          ctx.fillStyle = ob === selectedObstacle ? '#FFD014' : theme.out;
+          ctx.fillRect(-hw - 2, -hh - 2, hw * 2 + 4, hh * 2 + 4);
+          // Main beveled platform body
+          ctx.fillStyle = theme.body;
+          ctx.fillRect(-hw, -hh, hw * 2, hh * 2);
+          // Top luminous bumper strip (flashes bright white/accent when struck!)
+          ctx.fillStyle = ob.hit > 0.2 ? '#FFFFFF' : theme.accent;
+          ctx.fillRect(-hw, -hh, hw * 2, 3);
+          // Bottom bevel shadow
+          ctx.fillStyle = theme.light;
+          ctx.fillRect(-hw + 2, -hh + 3, hw * 2 - 4, 2);
+          // End pixel rivets
+          ctx.fillStyle = theme.glow;
+          ctx.fillRect(-hw + 3, -1, 2, 2);
+          ctx.fillRect(hw - 5, -1, 2, 2);
+
+          ctx.restore();
+
+          // Draggable pixel endpoint handles when ramp is selected!
+          if (ob === selectedObstacle) {
+            [[ob.x1, ob.y1], [ob.x2, ob.y2]].forEach(([hx, hy]) => {
+              ctx.fillStyle = '#141122';
+              ctx.fillRect(Math.round(hx) - 4, Math.round(hy) - 4, 8, 8);
+              ctx.fillStyle = '#FFD014';
+              ctx.fillRect(Math.round(hx) - 3, Math.round(hy) - 3, 6, 6);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(Math.round(hx) - 1, Math.round(hy) - 1, 2, 2);
+            });
+          }
+        }
+      }
+    }
+
+    function drawPixelBands(bands, yStart, yEnd) {
+      const totalH = yEnd - yStart;
+      const step = totalH / bands.length;
+      for (let i = 0; i < bands.length; i++) {
+        const y0 = Math.floor(yStart + i * step);
+        const y1 = Math.ceil(yStart + (i + 1) * step);
+        ctx.fillStyle = bands[i];
+        ctx.fillRect(0, y0, VW, y1 - y0);
+        if (i > 0) {
+          ctx.fillStyle = bands[i - 1];
+          for (let x = 0; x < VW; x += 2) {
+            ctx.fillRect(x, y0, 1, 1);
+            ctx.fillRect(x + 1, y0 + 1, 1, 1);
+          }
+        }
+      }
+    }
+
+    function drawPixelBackdrop(t) {
+      const id = SCENES[activeSceneIdx].id;
+
+      if (id === 'city') {
+        drawPixelBands(['#0D0F24', '#16183A', '#231F4E', '#36275E', '#52326B', '#73416E'], 0, VH * 0.80);
+        // Detailed 32-bit pixel crescent moon
+        const mx = Math.floor(VW * 0.82), my = Math.floor(VH * 0.20);
+        ctx.fillStyle = '#FFF6C8';
+        ctx.fillRect(mx - 8, my - 5, 16, 10);
+        ctx.fillRect(mx - 5, my - 8, 10, 16);
+        ctx.fillStyle = '#16183A';
+        ctx.fillRect(mx - 4, my - 6, 9, 10);
+
+        const roadY = Math.floor(VH * 0.80);
+        const bColors = ['#15152B', '#1C1B36', '#101022'];
+        buildings.forEach((b) => {
+          const bx = Math.floor(b.x * VW);
+          const bw = Math.max(14, Math.floor(b.w * VW));
+          const bh = Math.floor(b.h * VH);
+          const by = roadY - bh;
+          ctx.fillStyle = bColors[b.tone];
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = '#33305C';
+          ctx.fillRect(bx, by, bw, 2);
+          if (b.antenna) {
+            ctx.fillStyle = '#4B487A';
+            ctx.fillRect(bx + Math.floor(bw / 2), by - 10, 1, 10);
+            ctx.fillStyle = Math.sin(t * 4 + b.seed) > 0 ? '#FF3B47' : '#6E141E';
+            ctx.fillRect(bx + Math.floor(bw / 2), by - 11, 2, 2);
+          }
+          if (b.neon) {
+            ctx.fillStyle = b.neon;
+            ctx.fillRect(bx + 2, by + 5, Math.max(5, bw - 5), 2);
+          }
+          for (let wy = by + 10; wy < roadY - 5; wy += 6) {
+            for (let wx = bx + 3; wx < bx + bw - 4; wx += 5) {
+              const hsh = (wx * 31 + wy * 17 + b.seed) % 13;
+              if (hsh < 5) {
+                ctx.fillStyle = hsh === 0 ? '#6EF2FF' : (hsh === 1 ? '#FF80B5' : '#FFE073');
+                ctx.fillRect(wx, wy, 3, 3);
+              }
+            }
+          }
+        });
+
+        ctx.fillStyle = '#181529';
+        ctx.fillRect(0, roadY, VW, VH - roadY);
+        ctx.fillStyle = '#342E54';
+        ctx.fillRect(0, roadY, VW, 2);
+        ctx.fillStyle = '#FFD066';
+        for (let x = 6; x < VW; x += 26) ctx.fillRect(x, roadY + 12, 12, 2);
+      } else if (id === 'ocean') {
+        drawPixelBands(['#1CD0DB', '#12A2BD', '#0E78A3', '#0A5185', '#073161', '#041B3B'], 0, VH);
+
+        ctx.fillStyle = 'rgba(180, 252, 255, 0.13)';
+        for (let i = 0; i < 6; i++) {
+          const sx = Math.floor(VW * (0.08 + i * 0.17) + Math.sin(t * 0.7 + i) * 9);
+          for (let y = 0; y < VH * 0.82; y += 4) {
+            ctx.fillRect(sx + Math.floor(y * 0.16), y, 14 + (i % 2) * 7, 4);
+          }
+        }
+
+        // Tiny 32-bit pixel fish swimming peacefully in the background
+        fish.forEach((f) => {
+          const fx = Math.floor((((f.x + t * f.vx) % 1.1) + 1.1) % 1.1 * VW) - 10;
+          const fy = Math.floor(f.y * VH + Math.sin(t * 2 + f.y * 10) * 3);
+          ctx.fillStyle = f.col;
+          ctx.fillRect(fx, fy, 6, 3);
+          ctx.fillRect(f.vx > 0 ? fx - 2 : fx + 6, fy - 1, 2, 5);
+        });
+
+        const bedY = Math.floor(VH * 0.86);
+        ctx.fillStyle = '#061933';
+        ctx.fillRect(0, bedY, VW, VH - bedY);
+        ctx.fillStyle = '#12695E';
+        for (let x = 10; x < VW; x += 26) {
+          const kh = 20 + (x % 20);
+          for (let ky = 0; ky < kh; ky += 3) {
+            const sway = Math.round(Math.sin(t * 2.1 + x + ky * 0.18) * 1.5);
+            ctx.fillRect(x + sway, bedY - ky, 4, 3);
+          }
+        }
+
+        bubbles.forEach((b) => {
+          const py = Math.floor((((b.y - t * b.vy) % 1) + 1) % 1 * VH);
+          const px = Math.floor((b.x + Math.sin(t * 1.5 + b.ph) * 0.015) * VW);
+          ctx.fillStyle = '#9CF4FF';
+          ctx.fillRect(px, py, b.r, b.r);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(px, py, 1, 1);
+        });
+      } else if (id === 'lake') {
+        const hor = Math.floor(VH * 0.56);
+        drawPixelBands(['#1A2347', '#3B3261', '#78426B', '#BD5E6B', '#E88B68', '#FBC97A'], 0, hor);
+
+        const sx = Math.floor(VW * 0.52);
+        const sy = hor - 8;
+        ctx.fillStyle = '#FFF3B0';
+        ctx.fillRect(sx - 18, sy - 11, 36, 19);
+        ctx.fillRect(sx - 12, sy - 16, 24, 5);
+
+        ctx.fillStyle = '#362E57';
+        for (let x = 0; x < VW; x += 2) {
+          const mh = Math.floor(Math.abs(Math.sin(x * 0.022 + 0.8)) * 32 + 12);
+          ctx.fillRect(x, hor - mh, 2, mh);
+        }
+        ctx.fillStyle = '#1D1D38';
+        for (let x = 0; x < VW; x += 2) {
+          const mh = Math.floor(Math.abs(Math.sin(x * 0.038 + 2.3)) * 18 + 5);
+          ctx.fillRect(x, hor - mh, 2, mh);
+        }
+
+        drawPixelBands(['#D48170', '#87516E', '#423E66', '#262B52', '#151B38'], hor, VH);
+        ctx.fillStyle = '#FFE8A3';
+        for (let i = 0; i < 16; i++) {
+          const ry = hor + 5 + i * 6;
+          if (ry >= VH) break;
+          const rw = Math.max(6, 42 - i * 2.2);
+          const rx = sx + Math.round(Math.sin(t * 2.2 + i * 1.4) * 5);
+          ctx.fillRect(rx - Math.floor(rw / 2), ry, Math.floor(rw), 2);
+        }
+      } else if (id === 'space') {
+        drawPixelBands(['#050614', '#0C0926', '#160E3B', '#13163D', '#0A1A36'], 0, VH);
+
+        const drawNeb = (cx, cy, r, col) => {
+          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
+          g.addColorStop(0, col);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        };
+        drawNeb(Math.floor(VW * 0.28), Math.floor(VH * 0.28), Math.floor(VW * 0.24), 'rgba(155, 66, 245, 0.20)');
+        drawNeb(Math.floor(VW * 0.72), Math.floor(VH * 0.36), Math.floor(VW * 0.22), 'rgba(42, 200, 245, 0.16)');
+        drawNeb(Math.floor(VW * 0.48), Math.floor(VH * 0.42), Math.floor(VW * 0.18), 'rgba(245, 74, 165, 0.13)');
+
+        stars.forEach((st) => {
+          if (Math.sin(t * 2.4 + st.phase) <= -0.3) return;
+          const px = Math.floor(st.x * VW);
+          const py = Math.floor(st.y * VH);
+          ctx.fillStyle = st.col;
+          ctx.fillRect(px, py, st.size, st.size);
+          if (st.size === 2) {
+            ctx.fillRect(px - 2, py, 6, 1);
+            ctx.fillRect(px, py - 2, 1, 6);
+          }
+        });
+
+        const px = Math.floor(VW * 0.78), py = Math.floor(VH * 0.26);
+        ctx.fillStyle = '#4B57BD';
+        ctx.fillRect(px - 11, py - 8, 22, 16);
+        ctx.fillRect(px - 8, py - 11, 16, 22);
+        ctx.fillStyle = '#9CB2FF';
+        ctx.fillRect(px - 8, py - 8, 9, 6);
+        ctx.fillStyle = '#FFE08A';
+        ctx.fillRect(px - 20, py, 40, 3);
+      } else {
+        drawPixelBands(['#70BEFF', '#99D2FF', '#C4E4FF', '#E5F2FF', '#FFE0EE'], 0, VH);
+
+        ctx.fillStyle = '#FFFFFF';
+        const drawCloud = (cx, cy) => {
+          ctx.fillRect(cx, cy, 36, 8);
+          ctx.fillRect(cx + 6, cy - 6, 20, 6);
+          ctx.fillRect(cx - 6, cy + 3, 48, 6);
+        };
+        drawCloud(Math.floor((VW * 0.20 + t * 3) % (VW + 60)) - 30, Math.floor(VH * 0.22));
+        drawCloud(Math.floor((VW * 0.66 + t * 2) % (VW + 60)) - 30, Math.floor(VH * 0.32));
+
+        ctx.fillStyle = '#A8CFA8';
+        for (let x = 0; x < VW; x += 2) {
+          const hh = Math.floor(Math.sin(x * 0.018 + 0.5) * 16 + 26);
+          ctx.fillRect(x, VH - hh, 2, hh);
+        }
+
+        petals.forEach((p) => {
+          const px = Math.floor((((p.x + t * p.vx) % 1) + 1) % 1 * VW);
+          const py = Math.floor((((p.y + t * p.vy) % 1) + 1) % 1 * VH);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(px, py, 3, 2);
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2D Pixel Tetris Stacking + 5 Distinct Kinetic Taste Behaviors!
+    // 酸: 旋轉 | 甜: 彈跳 | 苦: 下墜 | 辣: 爆炸 | 鹹: 震動
+    // =========================================================================
+    const MAX_PIECES = 360;
+    const BASE_GRAVITY = 520;
+    const pieces = [];
+    const spawnQueue = [];
+    const particles = [];
+    const rings = [];
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function spawnParticles(x, y, colors, count, speedMin, speedMax, lifeBase = 0.32) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = rand(speedMin, speedMax);
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 24,
+          size: Math.random() > 0.45 ? 3 : 2,
+          life: lifeBase + Math.random() * 0.22,
+          maxLife: lifeBase + 0.22,
+          col: colors[i % colors.length]
+        });
+      }
+    }
+
+    // Spicy ★ Explosion: fiery pixel blast ring + embers + radial shockwave impulse!
+    function triggerSpicyExplosion(p, power = 1.0) {
+      rings.push({
+        x: p.x,
+        y: p.y,
+        r: p.r * 0.6,
+        maxR: p.r * (2.6 + power * 1.4),
+        life: 0.28,
+        maxLife: 0.28,
+        col: '#FF6B3D'
+      });
+      spawnParticles(
+        p.x, p.y,
+        ['#FFFFFF', '#FFF066', '#FF8822', '#FF2233'],
+        Math.round(11 * power),
+        55 * power, 165 * power, 0.34
+      );
+      screenShake = Math.min(5, screenShake + 2.4 * power);
+
+      // Push nearby pieces outward in a playful blast wave!
+      const blastR = p.r * 4.2;
+      for (let i = 0; i < pieces.length; i++) {
+        const o = pieces[i];
+        if (o === p || o.dying) continue;
+        const dx = o.x - p.x;
+        const dy = o.y - p.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.5 && d < blastR) {
+          const f = (1 - d / blastR) * 145 * power;
+          o.vx += (dx / d) * f;
+          o.vy += (dy / d) * f - 45 * power;
+          o.squishVel += 5.5;
+        }
+      }
+      playTasteSFX('spicy', 1.4 * power);
+    }
+
+    function createPiece(tasteKey, opts = {}) {
+      const size = opts.size || (Math.random() > 0.5 ? 20 : 23);
+      const r = size * 0.44;
+      const x = opts.x !== undefined ? Math.max(r + 3, Math.min(VW - r - 3, opts.x)) : rand(r + 6, VW - r - 6);
+      const y = opts.y !== undefined ? opts.y : rand(-size * 2.6, -size * 0.5);
+
+      const isSour = tasteKey === 'sour';
+      const isBitter = tasteKey === 'bitter';
+
+      pieces.push({
+        taste: tasteKey,
+        x, y,
+        vx: opts.vx !== undefined ? opts.vx : (isBitter ? rand(-4, 4) : rand(-18, 18)),
+        vy: opts.vy !== undefined ? opts.vy : (isBitter ? rand(90, 150) : rand(15, 50)),
+        size,
+        r,
+        rot: isBitter ? 0 : rand(-0.4, 0.4),
+        vrot: isSour ? (Math.random() > 0.5 ? 1 : -1) * rand(8.5, 13.5) : (isBitter ? 0 : rand(-2.5, 2.5)),
+        spinDir: Math.random() > 0.5 ? 1 : -1,
+        squish: 0,
+        squishVel: 0,
+        bounces: 0,
+        exploded: false,
+        actionTimer: rand(0.6, 2.4),
+        vibePhase: Math.random() * Math.PI * 2,
+        dying: false,
+        life: 1.0
+      });
+
+      let alive = 0;
+      for (let i = 0; i < pieces.length; i++) if (!pieces[i].dying) alive++;
+      if (alive > MAX_PIECES) {
+        for (let i = 0; i < pieces.length && alive > MAX_PIECES; i++) {
+          if (!pieces[i].dying) { pieces[i].dying = true; alive--; }
+        }
+      }
+      updateCountBadge();
+    }
+
+    function updateCountBadge() {
+      const alive = pieces.filter((p) => !p.dying).length;
+      countBadge.textContent = `${alive} / ${MAX_PIECES}`;
+    }
+
+    function clearAllPieces() {
+      spawnQueue.length = 0;
+      pieces.length = 0;
+      particles.length = 0;
+      rings.length = 0;
+      matchLinks.length = 0;
+      popups.length = 0;
+      comboCount = 0;
+      updateCountBadge();
+    }
+
+    function stepPhysics(dt, timeSec) {
+      const now = performance.now();
+      while (spawnQueue.length > 0 && spawnQueue[0].time <= now) {
+        const item = spawnQueue.shift();
+        createPiece(item.taste, item.opts);
+      }
+
+      screenShake = Math.max(0, screenShake - dt * 18);
+
+      // Update pixel particles & blast rings
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        pt.vy += 260 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.life -= dt;
+        if (rg.life <= 0) { rings.splice(i, 1); continue; }
+        const prog = 1 - rg.life / rg.maxLife;
+        rg.r = rg.maxR * (0.25 + 0.75 * prog);
+      }
+
+      const substeps = 2;
+      const sdt = dt / substeps;
+
+      for (let step = 0; step < substeps; step++) {
+        for (let i = pieces.length - 1; i >= 0; i--) {
+          const p = pieces[i];
+          if (p.dying) {
+            p.life -= sdt * 3.0;
+            if (p.life <= 0.05) { pieces.splice(i, 1); continue; }
+          }
+
+          // Per-taste gravity & signature continuous motion!
+          const gravMult = p.taste === 'bitter' ? 1.85 : (p.taste === 'sweet' ? 0.88 : 1.0);
+          p.vy += BASE_GRAVITY * gravMult * sdt;
+          p.vx *= Math.pow(p.taste === 'bitter' ? 0.94 : 0.985, sdt * 60);
+          p.x += p.vx * sdt;
+          p.y += p.vy * sdt;
+
+          // --- SIGNATURE TASTE MOTION BEHAVIORS ---
+          if (p.taste === 'sour') {
+            // 酸 · 旋轉: continuous lively electric spinning!
+            const targetSpin = p.spinDir * 6.2;
+            p.vrot += (targetSpin - p.vrot) * Math.min(1, sdt * 3.0);
+            p.rot += p.vrot * sdt;
+            if (step === 0 && Math.random() < 0.012) {
+              spawnParticles(p.x, p.y, ['#FFFFFF', '#9BFF66'], 1, 18, 45, 0.16);
+            }
+          } else if (p.taste === 'sweet') {
+            // 甜 · 彈跳: joyful periodic little hops even while resting in the stack!
+            p.rot += p.vrot * sdt;
+            p.actionTimer -= sdt;
+            if (p.actionTimer <= 0 && Math.abs(p.vy) < 18) {
+              p.vy = -rand(110, 165);
+              p.vx += rand(-22, 22);
+              p.squishVel += 7.5;
+              p.actionTimer = rand(1.1, 2.8);
+              if (step === 0) {
+                spawnParticles(p.x, p.y + p.r * 0.5, ['#FFFFFF', '#FFF06B'], 2, 16, 40, 0.18);
+                playTasteSFX('sweet', 0.6);
+              }
+            }
+          } else if (p.taste === 'bitter') {
+            // 苦 · 下墜: heavy upright plummet with downward weight trail
+            p.rot *= Math.pow(0.82, sdt * 60);
+            p.vrot *= Math.pow(0.75, sdt * 60);
+            if (step === 0 && p.vy > 140 && Math.random() < 0.35) {
+              particles.push({
+                x: p.x + rand(-p.r * 0.6, p.r * 0.6),
+                y: p.y - p.r,
+                vx: 0, vy: -18, size: 2, life: 0.14, maxLife: 0.14, col: '#632B12'
+              });
+            }
+          } else if (p.taste === 'spicy') {
+            // 辣 · 爆炸: hot ember trail while falling + periodic flare sparks
+            p.rot += p.vrot * sdt;
+            if (step === 0 && p.vy > 60 && Math.random() < 0.25) {
+              spawnParticles(p.x, p.y - p.r * 0.5, ['#FF8822', '#FFF066'], 1, 10, 30, 0.15);
+            }
+          } else if (p.taste === 'salty') {
+            // 鹹 · 震動: crisp continuous buzzing vibration!
+            p.rot += p.vrot * sdt;
+            p.vibePhase += sdt * 58;
+            if (step === 0 && Math.random() < 0.008) {
+              rings.push({
+                x: p.x, y: p.y, r: p.r * 0.8, maxR: p.r * 1.9,
+                life: 0.22, maxLife: 0.22, col: '#7CE4FF'
+              });
+            }
+          }
+
+          // Floor contact
+          const floorLimit = FLOOR_Y - p.r;
+          if (p.y > floorLimit) {
+            p.y = floorLimit;
+            if (p.vy > 32) {
+              const impact = p.vy;
+              p.bounces++;
+
+              if (p.taste === 'sweet') {
+                // Sweet bounces extra high & cheerfully!
+                p.vy = -impact * rand(0.68, 0.80);
+                p.vx += rand(-24, 24) * 0.5;
+                p.squishVel += Math.min(11, impact * 0.05);
+                if (step === 0) playTasteSFX('sweet', 0.9);
+              } else if (p.taste === 'bitter') {
+                // Bitter drops dead-heavy with zero bounce & dust puff!
+                p.vy = 0;
+                p.vx *= 0.25;
+                p.squishVel += Math.min(10, impact * 0.045);
+                if (step === 0 && p.bounces === 1) {
+                  spawnParticles(p.x, FLOOR_Y - 1, ['#C47541', '#632B12', '#E8AC7E'], 6, 25, 75, 0.24);
+                  screenShake = Math.min(3.5, screenShake + 1.0);
+                  playTasteSFX('bitter', 1.2);
+                }
+              } else if (p.taste === 'spicy') {
+                // Spicy explodes on first hard impact!
+                p.vy = -impact * rand(0.38, 0.50);
+                p.squishVel += Math.min(10, impact * 0.045);
+                if (step === 0 && !p.exploded) {
+                  p.exploded = true;
+                  triggerSpicyExplosion(p, 1.0);
+                }
+              } else if (p.taste === 'sour') {
+                // Sour spins faster on bounce!
+                p.vy = -impact * rand(0.45, 0.58);
+                p.vrot = p.spinDir * rand(11, 16);
+                p.squishVel += Math.min(9.5, impact * 0.042);
+                if (step === 0 && p.bounces === 1) {
+                  spawnParticles(p.x, FLOOR_Y - 1, ['#FFFFFF', '#8AFF63'], 4, 28, 70, 0.22);
+                  playTasteSFX('sour', 0.8);
+                }
+              } else {
+                // Salty lands with crisp buzzing tremor
+                p.vy = -impact * rand(0.34, 0.46);
+                p.squishVel += Math.min(8.5, impact * 0.04);
+                if (step === 0 && p.bounces === 1) playTasteSFX('salty', 0.8);
+              }
+            } else {
+              p.vy = 0;
+              p.vx *= Math.pow(0.75, sdt * 60);
+              if (p.taste !== 'sour') {
+                p.vrot *= Math.pow(0.76, sdt * 60);
+                p.rot *= Math.pow(0.88, sdt * 60);
+              }
+            }
+          }
+
+          // Left & right pixel walls
+          const minX = p.r + 3;
+          const maxX = VW - p.r - 3;
+          if (p.x < minX) { p.x = minX; if (p.vx < 0) p.vx = -p.vx * 0.45; }
+          else if (p.x > maxX) { p.x = maxX; if (p.vx > 0) p.vx = -p.vx * 0.45; }
+
+          // Interactive mid-air 32-bit pixel ramps & pinball bumpers!
+          resolveObstacleCollisions(p, step);
+
+          // Juicy squash-and-stretch spring
+          const accel = -220 * p.squish - 4.0 * p.squishVel;
+          p.squishVel += accel * sdt;
+          p.squish = Math.max(-0.30, Math.min(0.38, p.squish + p.squishVel * sdt));
+        }
+
+        // 6-iteration 2D Tetris vertical stacking solver
+        const n = pieces.length;
+        for (let iter = 0; iter < 6; iter++) {
+          for (let i = 0; i < n; i++) {
+            const a = pieces[i];
+            if (a.dying) continue;
+            for (let k = i + 1; k < n; k++) {
+              const b = pieces[k];
+              if (b.dying) continue;
+
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = (a.r + b.r) * 0.94;
+              const distSq = dx * dx + dy * dy;
+
+              if (distSq > 0.001 && distSq < minDist * minDist) {
+                const dist = Math.sqrt(distSq);
+                const overlap = minDist - dist;
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                const aLow = a.y >= FLOOR_Y - a.r - 2;
+                const bLow = b.y >= FLOOR_Y - b.r - 2;
+                // Bitter blocks are heavier (resist being pushed by lighter tastes!)
+                let wA = a.taste === 'bitter' ? 0.28 : 0.5;
+                let wB = b.taste === 'bitter' ? 0.28 : 0.5;
+                const wSum = wA + wB;
+                wA /= wSum; wB /= wSum;
+
+                if (aLow && !bLow && ny < -0.15) { wA = 0.08; wB = 0.92; }
+                else if (bLow && !aLow && ny > 0.15) { wA = 0.92; wB = 0.08; }
+                else if (ny < -0.35) { wA = 0.24; wB = 0.76; }
+                else if (ny > 0.35) { wA = 0.76; wB = 0.24; }
+
+                a.x -= nx * overlap * wA;
+                a.y = Math.min(FLOOR_Y - a.r, a.y - ny * overlap * wA);
+                b.x += nx * overlap * wB;
+                b.y = Math.min(FLOOR_Y - b.r, b.y + ny * overlap * wB);
+
+                a.x = Math.max(a.r + 3, Math.min(VW - a.r - 3, a.x));
+                b.x = Math.max(b.r + 3, Math.min(VW - b.r - 3, b.x));
+
+                if (iter === 0) {
+                  const rvx = b.vx - a.vx;
+                  const rvy = b.vy - a.vy;
+                  const relNorm = rvx * nx + rvy * ny;
+                  if (relNorm < 0) {
+                    const impact = -relNorm;
+                    const e = (a.taste === 'sweet' || b.taste === 'sweet')
+                      ? (impact > 40 ? 0.65 : 0.18)
+                      : (impact > 45 ? 0.38 : 0.08);
+                    const jImp = (1 + e) * impact;
+                    a.vx -= jImp * nx * wA;
+                    a.vy -= jImp * ny * wA;
+                    b.vx += jImp * nx * wB;
+                    b.vy += jImp * ny * wB;
+
+                    const tx = rvx - relNorm * nx;
+                    const ty = rvy - relNorm * ny;
+                    const grip = impact < 45 ? 0.42 : 0.18;
+                    a.vx += tx * grip * wA;
+                    a.vy += ty * grip * wA;
+                    b.vx -= tx * grip * wB;
+                    b.vy -= ty * grip * wB;
+
+                    // Trigger Spicy explosion when a falling red star slams into the pile!
+                    if (step === 0 && impact > 95) {
+                      if (b.taste === 'spicy' && !b.exploded) { b.exploded = true; triggerSpicyExplosion(b, 0.9); }
+                      else if (a.taste === 'spicy' && !a.exploded) { a.exploded = true; triggerSpicyExplosion(a, 0.9); }
+                    }
+
+                    if (impact > 24) {
+                      const jig = Math.min(6.0, impact * 0.032);
+                      a.squishVel += jig;
+                      b.squishVel += jig;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 3. Match-3+ Connected Chain Elimination (Puyo Puyo / Tsum Tsum style!)
+      stepMatch3(dt);
+    }
+
+    // =========================================================================
+    // Match-3+ Connected Elimination & Chain-Combo Engine
+    // =========================================================================
+    const matchLinks = []; // { a, b, col, life, maxLife }
+    const popups = [];     // { x, y, text, col, life, maxLife }
+    let matchScanTimer = 0.25;
+    let comboCount = 0;
+    let comboResetTimer = 0;
+
+    function playMatchComboSFX(combo, count) {
+      if (!soundOn || !ensureAudio()) return;
+      const t = audioCtx.currentTime;
+      // Rising arcade major triad chime that climbs in pitch on consecutive chain combos!
+      const semitoneBoost = Math.min(12, (combo - 1) * 2);
+      const mult = Math.pow(2, semitoneBoost / 12);
+      const notes = [523.25 * mult, 659.25 * mult, 783.99 * mult, 1046.5 * mult];
+      const steps = count >= 5 ? 4 : 3;
+      for (let i = 0; i < steps; i++) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        const st = t + i * 0.042;
+        osc.frequency.setValueAtTime(notes[i], st);
+        g.gain.setValueAtTime(0.11, st);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 0.18);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(st);
+        osc.stop(st + 0.19);
+      }
+    }
+
+    function stepMatch3(dt) {
+      if (comboResetTimer > 0) {
+        comboResetTimer -= dt;
+        if (comboResetTimer <= 0) comboCount = 0;
+      }
+
+      // Advance glowing match connector links
+      for (let i = matchLinks.length - 1; i >= 0; i--) {
+        matchLinks[i].life -= dt;
+        if (matchLinks[i].life <= 0) matchLinks.splice(i, 1);
+      }
+
+      // Advance floating combo popups
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.life -= dt;
+        pop.y -= 28 * dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+
+      // Advance pieces currently flashing in a matched cluster -> burst & vanish!
+      let poppedAny = false;
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const p = pieces[i];
+        if (!p.matching) continue;
+        p.matchTimer -= dt;
+        if (p.matchTimer <= 0) {
+          const hex = TASTE_SPEC[p.taste].hex;
+          spawnParticles(p.x, p.y, ['#FFFFFF', hex, '#FFF066'], 7, 38, 125, 0.30);
+          rings.push({ x: p.x, y: p.y, r: p.r * 0.6, maxR: p.r * 2.5, life: 0.22, maxLife: 0.22, col: '#FFFFFF' });
+          pieces.splice(i, 1);
+          poppedAny = true;
+        }
+      }
+      if (poppedAny) updateCountBadge();
+
+      // Periodically scan settled pieces for 3+ same-taste connected clusters
+      matchScanTimer -= dt;
+      if (matchScanTimer > 0) return;
+      matchScanTimer = 0.20;
+
+      const eligible = [];
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        if (p.dying || p.matching) continue;
+        if (p.y > VH * 0.24 && Math.hypot(p.vx, p.vy) < 105) {
+          eligible.push(p);
+        }
+      }
+
+      const visited = new Set();
+      for (let i = 0; i < eligible.length; i++) {
+        const start = eligible[i];
+        if (visited.has(start)) continue;
+
+        // BFS connected component of same-taste touching neighbors
+        const group = [];
+        const edges = [];
+        const queue = [start];
+        visited.add(start);
+
+        while (queue.length > 0) {
+          const cur = queue.shift();
+          group.push(cur);
+          for (let j = 0; j < eligible.length; j++) {
+            const nb = eligible[j];
+            if (visited.has(nb) || nb.taste !== cur.taste) continue;
+            const linkDist = (cur.r + nb.r) * 1.24;
+            const dx = nb.x - cur.x;
+            const dy = nb.y - cur.y;
+            if (dx * dx + dy * dy <= linkDist * linkDist) {
+              visited.add(nb);
+              queue.push(nb);
+              edges.push([cur, nb]);
+            }
+          }
+        }
+
+        if (group.length >= 3) {
+          comboCount++;
+          comboResetTimer = 1.9;
+          const spec = TASTE_SPEC[start.taste];
+          let cx = 0, cy = 0;
+          group.forEach((gp) => {
+            gp.matching = true;
+            gp.matchTimer = 0.26;
+            gp.vx *= 0.15;
+            gp.vy *= 0.15;
+            gp.squishVel += 8.0;
+            cx += gp.x;
+            cy += gp.y;
+          });
+          cx /= group.length;
+          cy /= group.length;
+
+          edges.forEach(([a, b]) => {
+            matchLinks.push({ a, b, col: spec.hex, life: 0.26, maxLife: 0.26 });
+          });
+
+          const label = comboCount > 1
+            ? `${spec.symbol}×${group.length} ${comboCount}COMBO!`
+            : `${spec.symbol}×${group.length}!`;
+          popups.push({ x: cx, y: cy - 8, text: label, col: spec.hex, life: 0.85, maxLife: 0.85 });
+          playMatchComboSFX(comboCount, group.length);
+        }
+      }
+    }
+
+    function drawPieces() {
+      // Draw expanding pixel shockwave / vibration rings behind sprites
+      for (let i = 0; i < rings.length; i++) {
+        const rg = rings[i];
+        const alpha = Math.max(0, rg.life / rg.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.strokeStyle = rg.col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(Math.round(rg.x), Math.round(rg.y), Math.round(rg.r), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw glowing pixel connector beams between 3+ matched pieces!
+      for (let i = 0; i < matchLinks.length; i++) {
+        const lk = matchLinks[i];
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(lk.a.x), Math.round(lk.a.y));
+        ctx.lineTo(Math.round(lk.b.x), Math.round(lk.b.y));
+        ctx.stroke();
+        ctx.strokeStyle = lk.col;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw crisp 32-bit sprites
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        const sprite = SPRITES[p.taste];
+        const matchBoost = p.matching ? 1.24 : 1.0;
+        const sY = Math.max(0.64, 1.0 - p.squish);
+        const sX = 1.0 / Math.sqrt(sY);
+        const drawW = Math.round(p.size * sX * p.life * matchBoost);
+        const drawH = Math.round(p.size * sY * p.life * matchBoost);
+
+        // Salty ● high-frequency pixel vibration offset!
+        let ox = 0, oy = 0;
+        if (p.taste === 'salty') {
+          ox = Math.round(Math.sin(p.vibePhase) * 1.5);
+          oy = Math.round(Math.cos(p.vibePhase * 1.37) * 1.2);
+        }
+
+        ctx.save();
+        ctx.translate(Math.round(p.x) + ox, Math.round(p.y) + oy);
+        if (Math.abs(p.rot) > 0.03) ctx.rotate(p.rot);
+        ctx.drawImage(sprite, -Math.floor(drawW / 2), -Math.floor(drawH / 2), drawW, drawH);
+        // Blink bright white flash right before a matched cluster bursts!
+        if (p.matching && Math.floor(p.matchTimer * 28) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.fillRect(-Math.floor(drawW * 0.36), -Math.floor(drawH * 0.36), Math.floor(drawW * 0.72), Math.floor(drawH * 0.72));
+        }
+        ctx.restore();
+      }
+
+      // Draw pixel sparks, embers & dust particles
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        ctx.fillStyle = pt.col;
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      }
+
+      // Draw floating pixel combo popups (+3!, 2COMBO!)
+      if (popups.length > 0) {
+        ctx.save();
+        ctx.font = 'bold 9px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < popups.length; i++) {
+          const pop = popups[i];
+          ctx.globalAlpha = Math.min(1, (pop.life / pop.maxLife) * 1.5);
+          ctx.fillStyle = '#141122';
+          ctx.fillText(pop.text, Math.round(pop.x) + 1, Math.round(pop.y) + 1);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(pop.text, Math.round(pop.x), Math.round(pop.y));
+        }
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // Culinary 5-Taste Ratio Engine (Strict Proportional Piece Allocation)
+    // =========================================================================
+    const DISH_PROFILES = [
+      { keys: ['純酸', '酸', 'sour'], p: [100, 0, 0, 0, 0], exact: true },
+      { keys: ['純甜', '甜', 'sweet'], p: [0, 100, 0, 0, 0], exact: true },
+      { keys: ['純苦', '苦', 'bitter'], p: [0, 0, 100, 0, 0], exact: true },
+      { keys: ['純辣', '辣', 'spicy'], p: [0, 0, 0, 100, 0], exact: true },
+      { keys: ['純鹹', '鹹', 'salty'], p: [0, 0, 0, 0, 100], exact: true },
+      { keys: ['海鹽焦糖拿鐵', 'salted caramel latte'], p: [0, 44, 32, 0, 24] },
+      { keys: ['海鹽焦糖', 'salted caramel'], p: [0, 68, 8, 0, 24] },
+      { keys: ['焦糖布丁', 'caramel pudding'], p: [0, 78, 18, 0, 4] },
+      { keys: ['酸辣湯', 'hot & sour soup', 'hot and sour'], p: [42, 0, 0, 36, 22] },
+      { keys: ['冬蔭功', '冬蔭', 'tom yum'], p: [40, 6, 0, 38, 16] },
+      { keys: ['麻辣鍋', '麻辣', 'mala hotpot', 'mala'], p: [0, 4, 6, 62, 28] },
+      { keys: ['黑咖啡', '美式', '濃縮', 'espresso', 'black coffee'], p: [14, 4, 82, 0, 0] },
+      { keys: ['拿鐵', 'latte'], p: [6, 34, 56, 0, 4] },
+      { keys: ['檸檬', '青檸', '萊姆', 'lemon', 'lime'], p: [82, 12, 6, 0, 0] },
+      { keys: ['百香果', 'passion'], p: [68, 32, 0, 0, 0] },
+      { keys: ['梅子綠茶', 'plum green tea'], p: [44, 30, 16, 0, 10] },
+      { keys: ['糖醋排骨', '糖醋', 'sweet and sour'], p: [40, 45, 0, 0, 15] },
+      { keys: ['珍珠奶茶', '珍奶', 'boba', 'milk tea'], p: [0, 78, 16, 0, 6] },
+      { keys: ['抹茶拿鐵', 'matcha latte'], p: [0, 44, 52, 0, 4] },
+      { keys: ['抹茶', 'matcha'], p: [0, 18, 82, 0, 0] },
+      { keys: ['黑巧克力', '黑巧', 'dark chocolate'], p: [0, 18, 82, 0, 0] },
+      { keys: ['巧克力', 'chocolate'], p: [0, 58, 42, 0, 0] },
+      { keys: ['提拉米蘇', 'tiramisu'], p: [0, 55, 42, 0, 3] },
+      { keys: ['草莓蛋糕', 'strawberry cake'], p: [22, 78, 0, 0, 0] },
+      { keys: ['草莓', 'strawberry'], p: [28, 72, 0, 0, 0] },
+      { keys: ['芒果', 'mango'], p: [16, 84, 0, 0, 0] },
+      { keys: ['苦瓜鹹蛋'], p: [0, 4, 56, 0, 40] },
+      { keys: ['苦瓜'], p: [0, 5, 95, 0, 0] },
+      { keys: ['泡菜', 'kimchi'], p: [34, 4, 0, 38, 24] },
+      { keys: ['咖哩', 'curry'], p: [0, 18, 7, 45, 30] },
+      { keys: ['牛肉麵', 'beef noodle'], p: [4, 10, 6, 24, 56] },
+      { keys: ['拉麵', 'ramen'], p: [0, 12, 6, 10, 72] },
+      { keys: ['洋芋片', '薯條', 'chips', 'fries'], p: [0, 12, 0, 0, 88] },
+      { keys: ['話梅', '梅子', 'plum'], p: [50, 26, 0, 0, 24] },
+      { keys: ['芥末', '哇沙米', 'wasabi'], p: [0, 8, 10, 74, 8] },
+      { keys: ['海水', '眼淚', 'ocean', 'tears'], p: [0, 0, 8, 0, 92] },
+      { keys: ['初戀', 'first love'], p: [45, 55, 0, 0, 0] }
+    ];
+
+    const TASTE_KEYWORDS = {
+      sour: ['酸', '檸檬', '柚子', '醋', '梅', '奇異果', '鳳梨', '橘', '優格', '番茄', 'sour', 'lemon', 'lime', 'yuzu', 'vinegar', 'tart'],
+      sweet: ['甜', '糖', '蜜', '焦糖', '布丁', '蛋糕', '奶', '草莓', '芒果', '桃', 'sweet', 'sugar', 'honey', 'caramel', 'cake', 'berry'],
+      bitter: ['苦', '咖啡', '茶', '抹茶', '可可', '巧', '焙', '啤酒', '酒', 'bitter', 'coffee', 'tea', 'matcha', 'cocoa', 'dark'],
+      spicy: ['辣', '麻', '椒', '咖哩', '芥末', '薑', '蒜', '辛', '火', 'spicy', 'chili', 'mala', 'pepper', 'curry', 'wasabi', 'hot'],
+      salty: ['鹹', '鹽', '醬油', '味噌', '起司', '海', '湯', '麵', '薯', 'salty', 'salt', 'sea', 'soy', 'miso', 'cheese', 'ramen', 'soup']
+    };
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function analyzeInput(raw) {
+      const text = raw.trim();
+      const lower = text.toLowerCase();
+      for (let i = 0; i < DISH_PROFILES.length; i++) {
+        const prof = DISH_PROFILES[i];
+        const hit = prof.exact ? prof.keys.some((k) => lower === k) : prof.keys.some((k) => lower.includes(k));
+        if (hit) {
+          const sum = prof.p.reduce((a, b) => a + b, 0) || 1;
+          const ratios = {};
+          TASTE_ORDER.forEach((k, idx) => { ratios[k] = prof.p[idx] / sum; });
+          return { text, ratios };
+        }
+      }
+
+      const scores = { sour: 0, sweet: 0, bitter: 0, spicy: 0, salty: 0 };
+      let total = 0;
+      TASTE_ORDER.forEach((k) => {
+        TASTE_KEYWORDS[k].forEach((kw) => {
+          if (lower.includes(kw)) {
+            const w = kw.length >= 2 ? 1.35 : 1.0;
+            scores[k] += w;
+            total += w;
+          }
+        });
+      });
+
+      if (total === 0) {
+        const h = hashString(lower);
+        scores[TASTE_ORDER[h % 5]] += 55;
+        scores[TASTE_ORDER[(h >> 3) % 5]] += 30;
+        scores[TASTE_ORDER[(h >> 6) % 5]] += 15;
+        total = Object.values(scores).reduce((a, b) => a + b, 0);
+      }
+
+      const ratios = {};
+      TASTE_ORDER.forEach((k) => { ratios[k] = scores[k] / Math.max(0.001, total); });
+      return { text, ratios };
+    }
+
+    function allocateStrictCounts(ratios, totalPieces) {
+      const counts = {};
+      const rem = [];
+      let sum = 0;
+      TASTE_ORDER.forEach((k) => {
+        const exact = ratios[k] * totalPieces;
+        const fl = Math.floor(exact);
+        counts[k] = fl;
+        sum += fl;
+        rem.push({ k, rem: exact - fl, ratio: ratios[k] });
+      });
+      rem.sort((a, b) => b.rem - a.rem || b.ratio - a.ratio);
+      let left = totalPieces - sum;
+      for (let i = 0; i < rem.length && left > 0; i++) {
+        if (rem[i].ratio > 0) { counts[rem[i].k]++; left--; }
+      }
+      return counts;
+    }
+
+    function renderFlavorMeter(ratios, labelText, counts = null) {
+      const zh = lang === 'zh';
+      flavorMeterEl.innerHTML = '';
+      TASTE_ORDER
+        .filter((k) => ratios[k] > 0.005)
+        .sort((a, b) => ratios[b] - ratios[a])
+        .forEach((k) => {
+          const spec = TASTE_SPEC[k];
+          const pct = Math.round(ratios[k] * 100);
+          const cntStr = counts && counts[k] > 0 ? (zh ? `·${counts[k]}顆` : `·${counts[k]}`) : '';
+          const pill = document.createElement('span');
+          pill.className = 'meter-pill px-box';
+          pill.innerHTML = `<span class="meter-dot" style="background:${spec.hex}"></span>${spec.symbol}${zh ? spec.zh : spec.en} ${pct}%${cntStr}`;
+          flavorMeterEl.appendChild(pill);
+        });
+
+      if (labelText) {
+        titleEl.textContent = zh ? `${labelText} · 32-BIT 五味像素雨` : `${labelText} · 32-BIT PIXEL RAIN`;
+      }
+    }
+
+    function dropFlavorShower(raw, totalPieces = 120) {
+      const { text, ratios } = analyzeInput(raw);
+      const counts = allocateStrictCounts(ratios, totalPieces);
+      randomizeScene();
+      clearAllPieces();
+
+      const bag = [];
+      TASTE_ORDER.forEach((k) => { for (let i = 0; i < counts[k]; i++) bag.push(k); });
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+
+      const start = performance.now();
+      bag.forEach((taste, idx) => {
+        spawnQueue.push({
+          time: start + idx * 14 + rand(0, 8),
+          taste,
+          opts: { x: rand(16, VW - 16), y: rand(-48, -10) }
+        });
+      });
+
+      renderFlavorMeter(ratios, text, counts);
+      const zh = lang === 'zh';
+      const sc = SCENES[activeSceneIdx];
+      showToast(zh ? `${sc.icon} ${sc.zh}｜「${text}」共 ${totalPieces} 顆降落` : `${sc.icon} ${sc.en} | “${text}” (${totalPieces})`);
+    }
+
+    function dropFiveTasteRain(perTaste = 24, changeScene = false) {
+      if (changeScene) randomizeScene();
+      const start = performance.now();
+      const bag = [];
+      const counts = {};
+      TASTE_ORDER.forEach((k) => {
+        counts[k] = perTaste;
+        for (let i = 0; i < perTaste; i++) bag.push(k);
+      });
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+      bag.forEach((taste, idx) => {
+        spawnQueue.push({
+          time: start + idx * 14,
+          taste,
+          opts: { x: rand(16, VW - 16), y: rand(-48, -10) }
+        });
+      });
+      renderFlavorMeter({ sour: 0.2, sweet: 0.2, bitter: 0.2, spicy: 0.2, salty: 0.2 }, null, counts);
+      applyTitleDefault();
+    }
+
+    function dropSingleBurst(tasteKey, count = 12, atX = null) {
+      const start = performance.now();
+      for (let i = 0; i < count; i++) {
+        const x = atX !== null ? atX + rand(-8, 8) : rand(20, VW - 20);
+        spawnQueue.push({
+          time: start + i * 24,
+          taste: tasteKey,
+          opts: { x, y: rand(-30, -8) }
+        });
+      }
+    }
+
+    // =========================================================================
+    // Interactive Drag & Drop for Obstacles + Tap Piece/Sky Interaction
+    // =========================================================================
+    const btnAddRamp = document.getElementById('btnAddRamp');
+    const btnAddBumper = document.getElementById('btnAddBumper');
+    const btnRotObs = document.getElementById('btnRotObs');
+    const btnDelObs = document.getElementById('btnDelObs');
+
+    let dragState = null; // { ob, mode: 'bumper'|'ramp'|'p1'|'p2', ox, oy, dx, dy }
+
+    function clientToVirtual(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return [
+        ((clientX - rect.left) / rect.width) * VW,
+        ((clientY - rect.top) / rect.height) * VH
+      ];
+    }
+
+    function hitTestObstacle(px, py) {
+      // Check selected ramp's endpoint handles first for easy angle/length dragging
+      if (selectedObstacle && selectedObstacle.type === 'ramp') {
+        if (Math.hypot(px - selectedObstacle.x1, py - selectedObstacle.y1) <= 10) {
+          return { ob: selectedObstacle, mode: 'p1' };
+        }
+        if (Math.hypot(px - selectedObstacle.x2, py - selectedObstacle.y2) <= 10) {
+          return { ob: selectedObstacle, mode: 'p2' };
+        }
+      }
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        if (ob.type === 'bumper') {
+          if (Math.hypot(px - ob.x, py - ob.y) <= ob.r + 5) return { ob, mode: 'bumper' };
+        } else if (ob.type === 'ramp') {
+          const sx = ob.x2 - ob.x1, sy = ob.y2 - ob.y1;
+          const lenSq = sx * sx + sy * sy || 1;
+          const t = Math.max(0, Math.min(1, ((px - ob.x1) * sx + (py - ob.y1) * sy) / lenSq));
+          const cx = ob.x1 + t * sx, cy = ob.y1 + t * sy;
+          if (Math.hypot(px - cx, py - cy) <= ob.thick + 6) return { ob, mode: 'ramp' };
+        }
+      }
+      return null;
+    }
+
+    function clampObsY(y) { return Math.max(36, Math.min(FLOOR_Y - 14, y)); }
+    function clampObsX(x) { return Math.max(14, Math.min(VW - 14, x)); }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const [px, py] = clientToVirtual(e.clientX, e.clientY);
+
+      // 1. Check if grabbing an obstacle to drag/select
+      const hitOb = hitTestObstacle(px, py);
+      if (hitOb) {
+        selectedObstacle = hitOb.ob;
+        obstaclesCustomized = true;
+        canvas.style.cursor = 'grabbing';
+        if (hitOb.mode === 'bumper') {
+          dragState = { ob: hitOb.ob, mode: 'bumper', ox: px - hitOb.ob.x, oy: py - hitOb.ob.y };
+        } else if (hitOb.mode === 'ramp') {
+          const mx = (hitOb.ob.x1 + hitOb.ob.x2) * 0.5;
+          const my = (hitOb.ob.y1 + hitOb.ob.y2) * 0.5;
+          dragState = {
+            ob: hitOb.ob, mode: 'ramp',
+            ox: px - mx, oy: py - my,
+            hx: (hitOb.ob.x2 - hitOb.ob.x1) * 0.5,
+            hy: (hitOb.ob.y2 - hitOb.ob.y1) * 0.5
+          };
+        } else {
+          dragState = { ob: hitOb.ob, mode: hitOb.mode };
+        }
+        return;
+      }
+
+      // Clicking elsewhere deselects active obstacle
+      selectedObstacle = null;
+
+      // 2. Check if tapping a taste piece to trigger its signature action
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const p = pieces[i];
+        if (!p.dying && Math.hypot(px - p.x, py - p.y) <= p.r * 1.45) {
+          if (p.taste === 'spicy') {
+            p.vy = rand(-180, -120);
+            triggerSpicyExplosion(p, 1.15);
+          } else if (p.taste === 'sour') {
+            p.vy = rand(-190, -140);
+            p.vrot = p.spinDir * 22;
+            spawnParticles(p.x, p.y, ['#FFFFFF', '#9BFF66'], 6, 35, 90, 0.22);
+            playTasteSFX('sour', 1.1);
+          } else if (p.taste === 'sweet') {
+            p.vy = rand(-270, -210);
+            p.vx += rand(-60, 60);
+            p.squishVel += 10;
+            spawnParticles(p.x, p.y, ['#FFFFFF', '#FFF06B'], 6, 30, 80, 0.24);
+            playTasteSFX('sweet', 1.1);
+          } else if (p.taste === 'bitter') {
+            p.vy = 260;
+            p.squishVel += 9;
+            spawnParticles(p.x, p.y, ['#C47541', '#632B12'], 6, 25, 70, 0.22);
+            playTasteSFX('bitter', 1.2);
+          } else {
+            p.vy = rand(-150, -100);
+            rings.push({ x: p.x, y: p.y, r: p.r, maxR: p.r * 3.0, life: 0.26, maxLife: 0.26, col: '#7CE4FF' });
+            playTasteSFX('salty', 1.1);
+          }
+          return;
+        }
+      }
+
+      // 3. Tapping empty sky drops a selected-taste piece straight down that column
+      dropSingleBurst(selectedTaste, 1, px);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const [px, py] = clientToVirtual(e.clientX, e.clientY);
+      if (dragState) {
+        const ob = dragState.ob;
+        if (dragState.mode === 'bumper') {
+          ob.x = clampObsX(px - dragState.ox);
+          ob.y = clampObsY(py - dragState.oy);
+        } else if (dragState.mode === 'ramp') {
+          const mx = clampObsX(px - dragState.ox);
+          const my = clampObsY(py - dragState.oy);
+          ob.x1 = mx - dragState.hx;
+          ob.y1 = my - dragState.hy;
+          ob.x2 = mx + dragState.hx;
+          ob.y2 = my + dragState.hy;
+        } else if (dragState.mode === 'p1') {
+          ob.x1 = clampObsX(px);
+          ob.y1 = clampObsY(py);
+        } else if (dragState.mode === 'p2') {
+          ob.x2 = clampObsX(px);
+          ob.y2 = clampObsY(py);
+        }
+        return;
+      }
+      // Hover cursor cue
+      if (e.target === canvas) {
+        canvas.style.cursor = hitTestObstacle(px, py) ? 'grab' : 'pointer';
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (dragState) {
+        dragState = null;
+        canvas.style.cursor = 'grab';
+      }
+    });
+
+    // Obstacle Builder Actions (Add Ramp, Add Bumper, Rotate, Delete)
+    function addCustomRamp() {
+      obstaclesCustomized = true;
+      const hw = Math.max(24, Math.floor(VW * 0.095));
+      const cx = Math.floor(VW * 0.5 + rand(-VW * 0.14, VW * 0.14));
+      const cy = Math.floor(VH * 0.42 + rand(-VH * 0.07, VH * 0.07));
+      const dy = 12 * rampAddFlip;
+      rampAddFlip *= -1;
+      const ob = { type: 'ramp', x1: cx - hw, y1: cy - dy, x2: cx + hw, y2: cy + dy, thick: 5, hit: 0.9 };
+      obstacles.push(ob);
+      selectedObstacle = ob;
+      showToast(lang === 'zh' ? '已新增斜坡（可直接拖曳位置或兩端調整角度）' : 'Added ramp (drag body or endpoints to customize)');
+    }
+
+    function addCustomBumper() {
+      obstaclesCustomized = true;
+      const cx = Math.floor(VW * 0.5 + rand(-VW * 0.18, VW * 0.18));
+      const cy = Math.floor(VH * 0.44 + rand(-VH * 0.08, VH * 0.08));
+      const ob = { type: 'bumper', x: cx, y: cy, r: VW < 260 ? 9 : 11, hit: 0.9 };
+      obstacles.push(ob);
+      selectedObstacle = ob;
+      showToast(lang === 'zh' ? '已新增彈力圓柱（可直接拖曳位置）' : 'Added bumper (drag anywhere to position)');
+    }
+
+    function rotateSelectedRamp(deg = 15) {
+      let target = selectedObstacle;
+      if (!target || target.type !== 'ramp') {
+        target = [...obstacles].reverse().find((o) => o.type === 'ramp');
+      }
+      if (!target) {
+        showToast(lang === 'zh' ? '畫面上目前沒有斜坡可旋轉' : 'No ramp to rotate');
+        return;
+      }
+      selectedObstacle = target;
+      obstaclesCustomized = true;
+      const mx = (target.x1 + target.x2) * 0.5;
+      const my = (target.y1 + target.y2) * 0.5;
+      const rad = (deg * Math.PI) / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const dx = target.x2 - mx, dy = target.y2 - my;
+      const rx = dx * c - dy * s;
+      const ry = dx * s + dy * c;
+      target.x1 = mx - rx; target.y1 = my - ry;
+      target.x2 = mx + rx; target.y2 = my + ry;
+      target.hit = 0.6;
+    }
+
+    function deleteSelectedObstacle() {
+      if (obstacles.length === 0) {
+        showToast(lang === 'zh' ? '畫面上已沒有障礙物' : 'No obstacles left');
+        return;
+      }
+      obstaclesCustomized = true;
+      if (selectedObstacle) {
+        const idx = obstacles.indexOf(selectedObstacle);
+        if (idx >= 0) obstacles.splice(idx, 1);
+        selectedObstacle = obstacles.length > 0 ? obstacles[obstacles.length - 1] : null;
+      } else {
+        obstacles.pop();
+        selectedObstacle = obstacles.length > 0 ? obstacles[obstacles.length - 1] : null;
+      }
+      showToast(lang === 'zh' ? `已刪除障礙物（剩餘 ${obstacles.length} 個）` : `Deleted obstacle (${obstacles.length} left)`);
+    }
+
+    btnAddRamp.addEventListener('click', addCustomRamp);
+    btnAddBumper.addEventListener('click', addCustomBumper);
+    btnRotObs.addEventListener('click', () => rotateSelectedRamp(18));
+    btnDelObs.addEventListener('click', deleteSelectedObstacle);
+
+    // =========================================================================
+    // UI & Bilingual Wiring
+    // =========================================================================
+    const PRESETS_ZH = ['檸檬', '焦糖布丁', '黑咖啡', '麻辣鍋', '海鹽焦糖拿鐵', '酸辣湯'];
+    const PRESETS_EN = ['Lemon', 'Caramel Pudding', 'Espresso', 'Mala Hotpot', 'Salted Caramel Latte', 'Hot & Sour Soup'];
+
+    function applyTitleDefault() {
+      titleEl.textContent = lang === 'zh' ? '32-BIT PIXEL TASTE RAIN · 五味像素雨' : '32-BIT PIXEL TASTE RAIN';
+    }
+
+    function applyLang() {
+      const zh = lang === 'zh';
+      document.documentElement.lang = zh ? 'zh-Hant' : 'en';
+      applyTitleDefault();
+      subEl.textContent = zh
+        ? '酸(⚡旋轉) · 甜(♥彈跳) · 苦(■下墜) · 辣(★爆炸) · 鹹(●震動) · 背景自動隨機'
+        : 'Sour(⚡Spin) · Sweet(♥Bounce) · Bitter(■Plummet) · Spicy(★Explode) · Salty(●Vibrate)';
+      foodInput.placeholder = zh ? '輸入味道或食物，如：檸檬、酸辣湯…' : 'Type a taste or food: lemon, espresso…';
+      btnDrop.textContent = zh ? '降落' : 'DROP';
+      btnLang.textContent = zh ? 'EN' : '中文';
+      btnSound.textContent = soundOn ? (zh ? 'SFX 開' : 'SFX ON') : (zh ? 'SFX 關' : 'SFX OFF');
+      btnRain.textContent = zh ? '五味雨' : '5-RAIN';
+      btnClear.textContent = zh ? '清空' : 'CLEAR';
+      btnExport.textContent = zh ? '匯出 PNG' : 'EXPORT';
+
+      document.getElementById('btnSour').querySelector('.lbl').textContent = zh ? '酸·轉' : 'Sour';
+      document.getElementById('btnSweet').querySelector('.lbl').textContent = zh ? '甜·彈' : 'Sweet';
+      document.getElementById('btnBitter').querySelector('.lbl').textContent = zh ? '苦·墜' : 'Bitter';
+      document.getElementById('btnSpicy').querySelector('.lbl').textContent = zh ? '辣·爆' : 'Spicy';
+      document.getElementById('btnSalty').querySelector('.lbl').textContent = zh ? '鹹·震' : 'Salty';
+
+      btnAddRamp.querySelector('.lbl').textContent = zh ? '斜坡' : 'Ramp';
+      btnAddBumper.querySelector('.lbl').textContent = zh ? '圓柱' : 'Bumper';
+      btnRotObs.querySelector('.lbl').textContent = zh ? '旋轉' : 'Rotate';
+      btnDelObs.querySelector('.lbl').textContent = zh ? '刪除' : 'Del';
+
+      const list = zh ? PRESETS_ZH : PRESETS_EN;
+      presetChips.forEach((chip, i) => { chip.textContent = list[i]; chip.dataset.q = list[i]; });
+    }
+
+    function setSelectedTaste(t) {
+      selectedTaste = t;
+      tasteBtns.forEach((b) => b.classList.toggle('active', b.dataset.taste === t));
+    }
+
+    foodForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = foodInput.value.trim();
+      if (!val) { clearAllPieces(); dropFiveTasteRain(24, true); return; }
+      dropFlavorShower(val, 120);
+      foodInput.blur();
+    });
+
+    presetChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        foodInput.value = chip.dataset.q;
+        dropFlavorShower(chip.dataset.q, 120);
+      });
+    });
+
+    tasteBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.taste;
+        setSelectedTaste(t);
+        dropSingleBurst(t, 12);
+        const spec = TASTE_SPEC[t];
+        showToast(lang === 'zh'
+          ? `投放 12 顆「${spec.zh}」（${spec.symbol} ${spec.actZh}）`
+          : `Dropped 12 ${spec.en} (${spec.symbol} ${spec.actEn})`);
+      });
+    });
+
+    btnLang.addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); });
+    btnSound.addEventListener('click', () => {
+      soundOn = !soundOn;
+      btnSound.classList.toggle('on', soundOn);
+      applyLang();
+      if (soundOn) playTasteSFX(selectedTaste, 1.0);
+    });
+    btnRain.addEventListener('click', () => {
+      clearAllPieces();
+      dropFiveTasteRain(24, true);
+      const sc = SCENES[activeSceneIdx];
+      showToast(lang === 'zh' ? `${sc.icon} ${sc.zh}｜降下 120 顆五味像素雨！` : `${sc.icon} ${sc.en} | 120 32-Bit Pixel Rain!`);
+    });
+    btnClear.addEventListener('click', () => {
+      clearAllPieces();
+      flavorMeterEl.innerHTML = '';
+      applyTitleDefault();
+      showToast(lang === 'zh' ? '已清空畫面' : 'Cleared');
+    });
+    btnExport.addEventListener('click', () => {
+      const out = document.createElement('canvas');
+      out.width = VW * 3;
+      out.height = VH * 3;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(canvas, 0, 0, out.width, out.height);
+      out.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pixel32_taste_${SCENES[activeSceneIdx].id}_${Date.now()}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(lang === 'zh' ? '已匯出高解析 32-bit 像素 PNG' : 'Exported 32-bit Pixel PNG');
+      }, 'image/png');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (k === '1') { setSelectedTaste('sour'); dropSingleBurst('sour', 8); }
+      else if (k === '2') { setSelectedTaste('sweet'); dropSingleBurst('sweet', 8); }
+      else if (k === '3') { setSelectedTaste('bitter'); dropSingleBurst('bitter', 8); }
+      else if (k === '4') { setSelectedTaste('spicy'); dropSingleBurst('spicy', 8); }
+      else if (k === '5') { setSelectedTaste('salty'); dropSingleBurst('salty', 8); }
+      else if (k === 'q') rotateSelectedRamp(-15);
+      else if (k === 'e') rotateSelectedRamp(15);
+      else if (k === 'delete' || k === 'backspace') deleteSelectedObstacle();
+      else if (k === 'r') btnRain.click();
+      else if (k === 'c') btnClear.click();
+      else if (k === 'h') document.body.classList.toggle('ui-hidden');
+    });
+
+    window.addEventListener('resize', () => { resizeStage(); if (!obstaclesCustomized) generateObstacles(); });
+
+    // =========================================================================
+    // Main 32-Bit Render Loop (with subtle Spicy Explosion Screen Shake)
+    // =========================================================================
+    let lastTime = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const shakeX = screenShake > 0.1 ? Math.round((Math.random() - 0.5) * screenShake * 2) : 0;
+      const shakeY = screenShake > 0.1 ? Math.round((Math.random() - 0.5) * screenShake * 2) : 0;
+
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+      drawPixelBackdrop(now * 0.001);
+      drawObstacles(dt);
+      stepPhysics(dt, now * 0.001);
+      drawPieces();
+      ctx.restore();
+    }
+
+    document.body.classList.toggle('light-scene', SCENES[activeSceneIdx].light);
+    btnSound.classList.toggle('on', soundOn);
+    generateObstacles();
+    applyLang();
+    dropFiveTasteRain(24, false);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
