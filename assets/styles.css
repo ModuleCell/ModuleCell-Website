@@ -4,9 +4,9 @@
    ========================================================================== */
 
 :root {
-  --bg-paper: #F6F4EF;
+  --bg-paper: #FFFFFF;
   --bg-linen: #EFECE5;
-  --bg-surface: #FAF8F4;
+  --bg-surface: #FFFFFF;
   --ink: #161614;
   --ink-secondary: #5C5A54;
   --ink-muted: #8A867D;
@@ -394,7 +394,7 @@ main {
   right: 12px;
   bottom: 12px;
   padding: 2px 8px;
-  background: rgba(246, 244, 239, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -962,7 +962,7 @@ main {
   right: 14px;
   bottom: 14px;
   padding: 5px 10px;
-  background: rgba(246, 244, 239, 0.92);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.7rem;
