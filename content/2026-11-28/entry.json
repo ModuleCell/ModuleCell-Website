@@ -1,6 +1,7 @@
 {
   "date": "2026-11-28",
   "createdAt": "2026-11-28T21:20:00",
+  "source": "2026_1128_Taste_Pixel",
   "title": {
     "en": "32-Bit Pixel Taste Rain",
     "zh": "五味像素雨"
@@ -14,14 +15,17 @@
     "zh": "將酸、甜、苦、辣、鹹五種味覺轉譯為 32-bit 像素寶石與各自專屬的動態及合成音效：旋轉的綠閃電（酸）、彈跳的黃愛心（甜）、重墜的咖啡方塊（苦）、爆炸的紅星星（辣）與震動的藍圓形（鹹）。輸入任意味道或食物即可依料理五味比例降落在自動隨機生成的像素世界中，還能自由拖曳、增減與旋轉障礙物機關，並觸發同味三連以上的連鎖消除。"
   },
   "interactive": {
-    "file": "index.html",
     "height": "clamp(600px, 82vh, 880px)",
+    "file": "index.html",
     "hidePlates": true
   },
   "images": [
     {
       "file": "2026_1128_pixel_taste_rain.png",
-      "focus": [50, 52],
+      "focus": [
+        50,
+        52
+      ],
       "alt": {
         "en": "32-bit pixel art scene of five-taste gems—green lightning bolts, golden hearts, brown cubes, red stars, and blue orbs—bouncing off slanted ramps and glowing pinball bumpers against a pastel sky and triggering Match-3+ combo bursts",
         "zh": "32-bit 像素藝術畫面：綠閃電、黃愛心、咖啡方塊、紅星星與藍圓形五味像素寶石，在粉彩晴空下撞擊斜坡與發光彈力圓柱並於底部堆疊觸發三連以上消除連擊"

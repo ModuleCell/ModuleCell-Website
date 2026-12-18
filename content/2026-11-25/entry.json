@@ -1,6 +1,7 @@
 {
   "date": "2026-11-25",
   "createdAt": "2026-11-25T16:12:18",
+  "source": "2026_1125_Winter_Solo_Piano",
   "title": {
     "en": "Winter Piano Solo",
     "zh": "冬日純鋼琴獨奏"
@@ -19,7 +20,10 @@
   "images": [
     {
       "file": "cover_macro_A_large_snowflake.jpg",
-      "focus": [51, 52],
+      "focus": [
+        51,
+        52
+      ],
       "alt": {
         "en": "Macro photograph of a delicate crystalline snowflake resting upright on a frost-dusted black piano key amid warm ivory keys",
         "zh": "微距攝影：一枚晶瑩細緻的六角雪花靜靜立於覆著微霜的黑色鋼琴鍵上，周圍為柔和景深的象牙白鍵"
